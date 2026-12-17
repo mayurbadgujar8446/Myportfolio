@@ -99,7 +99,7 @@ const themes = {
   dark: {
     bg: "#0f1419",
     surface: "#151b22",
-    surfaceTint: "rgba(21,27,34,0.72)",
+    surfaceTint: "rgba(21,27,34,0.65)",
     card: "#1a222b",
     border: "rgba(255,255,255,0.10)",
     accent: "#2dd4bf",
@@ -115,12 +115,12 @@ const themes = {
   light: {
     bg: "#f8fafb",
     surface: "#eef2f4",
-    surfaceTint: "rgba(238,242,244,0.72)",
+    surfaceTint: "rgba(238,242,244,0.62)",
     card: "#ffffff",
     border: "rgba(0,0,0,0.12)",
     accent: "#0f766e",
     accentAlt: "#14b8a6",
-    particleRgb: "15,118,110",
+    particleRgb: "13,148,136",
     isDark: false,
     onAccent: "#ffffff",
     text: "#14202b",
@@ -374,16 +374,16 @@ function NeuralBackground({ currentToken }) {
     let height = 0;
     let particles = [];
     const pointer = { x: null, y: null };
-    const linkDist = 140;
+    const linkDist = 160;
 
     const createParticles = (w, h) => {
-      const count = Math.min(75, Math.max(28, Math.floor((w * h) / 22000)));
+      const count = Math.min(70, Math.max(26, Math.floor((w * h) / 24000)));
       return Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
         vx: (Math.random() - 0.5) * 0.45,
         vy: (Math.random() - 0.5) * 0.45,
-        r: Math.random() * 1.4 + 1.1,
+        r: Math.random() * 2.2 + 2.0,
       }));
     };
 
@@ -403,8 +403,9 @@ function NeuralBackground({ currentToken }) {
       ctx.clearRect(0, 0, width, height);
       const token = tokenRef.current;
       const rgb = token.particleRgb;
-      const nodeAlpha = token.isDark ? 0.45 : 0.32;
-      const lineAlpha = token.isDark ? 0.18 : 0.13;
+      const nodeAlpha = token.isDark ? 0.55 : 0.48;
+      const haloAlpha = token.isDark ? 0.14 : 0.12;
+      const lineAlpha = token.isDark ? 0.24 : 0.22;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -416,6 +417,11 @@ function NeuralBackground({ currentToken }) {
           p.x = Math.max(0, Math.min(width, p.x));
           p.y = Math.max(0, Math.min(height, p.y));
         }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 2.1, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb}, ${haloAlpha})`;
+        ctx.fill();
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -433,7 +439,7 @@ function NeuralBackground({ currentToken }) {
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
             ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 1;
+            ctx.lineWidth = 1.25;
             ctx.stroke();
           }
         }
@@ -443,12 +449,12 @@ function NeuralBackground({ currentToken }) {
           const pdy = p.y - pointer.y;
           const pDist = Math.hypot(pdx, pdy);
           if (pDist < linkDist + 30) {
-            const alpha = (1 - pDist / (linkDist + 30)) * (lineAlpha * 1.6);
+            const alpha = (1 - pDist / (linkDist + 30)) * (lineAlpha * 1.5);
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(pointer.x, pointer.y);
             ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 1;
+            ctx.lineWidth = 1.35;
             ctx.stroke();
           }
         }
