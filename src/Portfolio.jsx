@@ -13,12 +13,10 @@ In addition to my AI and data science background, I am proficient in full-stack 
 
   links: {
     github: "https://github.com/mayurbadgujar8446",
-    linkedin: "https://www.linkedin.com/in/mayurrbadgujar?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    linkedin: "https://www.linkedin.com/in/mayurrbadgujar",
     codechef: "https://www.codechef.com/users/mayur_badgujar",
     email: "mayurbadgujar8446@gmail.com",
-    phone: "9359366578",
     resume: "/MayurResume.pdf",
-    location: "Post Fagne, Dhule, Maharashtra – 424301, India",
   },
 
   skills: [
@@ -146,8 +144,6 @@ const injectKeyframes = () => {
   const style = document.createElement("style");
   style.id = "pf-keyframes";
   style.textContent = `
-    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body { background: var(--bg); color: var(--text); font-family: ${fontSans}; }
@@ -157,6 +153,19 @@ const injectKeyframes = () => {
     @keyframes spin   { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
 
     .fade-up { animation: fadeUp 0.6s ease both; }
+    .type-cursor { animation: blink 1s step-end infinite; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
 
     a:focus-visible, button:focus-visible, .input-field:focus-visible {
       outline: 2px solid var(--accent);
@@ -165,6 +174,8 @@ const injectKeyframes = () => {
 
     .nav-link { color: var(--muted); text-decoration:none; font-size:14px; transition:color 0.2s; }
     .nav-link:hover { color: var(--text); }
+    .nav-mobile-toggle { display: none; }
+    .mobile-nav-menu { display: none; }
 
     .btn-primary {
       background: var(--accent);
@@ -232,13 +243,15 @@ const injectKeyframes = () => {
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .fade-up, .skill-bar-fill { animation: none; transition: none; }
+      .fade-up, .skill-bar-fill, .type-cursor { animation: none; transition: none; }
     }
 
     /* ──── MOBILE ──── */
     @media (max-width: 768px) {
       nav { padding: 0 4vw !important; }
-      .nav-link { display: none; }
+      .nav-desktop .nav-link { display: none; }
+      .nav-mobile-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      .mobile-nav-menu { display: flex; }
 
       h1 { font-size: clamp(32px, 9vw, 48px) !important; line-height: 1.15 !important; }
 
@@ -283,23 +296,50 @@ function useInView(ref, threshold = 0.15) {
   return visible;
 }
 
+const ROTATING_WORDS = [
+  "Software Developer",
+  "AI Enthusiast",
+  "Data Science Learner",
+  "Problem Solver",
+  "Full-Stack Developer",
+];
+
 function useTypewriter(words, speed = 120, pause = 1800) {
   const [display, setDisplay] = useState("");
   const [idx, setIdx] = useState(0);
   const [deleting, setDeleting] = useState(false);
+
   useEffect(() => {
+    if (!words.length) return;
     const word = words[idx % words.length];
+
+    let delay = deleting ? speed / 2 : speed;
+    if (!deleting && display === word) {
+      delay = pause;
+    } else if (deleting && display === "") {
+      delay = speed;
+    }
+
     const timeout = setTimeout(() => {
       if (!deleting) {
-        setDisplay(word.slice(0, display.length + 1));
-        if (display.length + 1 === word.length) setTimeout(() => setDeleting(true), pause);
+        if (display === word) {
+          setDeleting(true);
+        } else {
+          setDisplay(word.slice(0, display.length + 1));
+        }
       } else {
-        setDisplay(word.slice(0, display.length - 1));
-        if (display.length - 1 === 0) { setDeleting(false); setIdx(i => i + 1); }
+        if (display === "") {
+          setDeleting(false);
+          setIdx(i => i + 1);
+        } else {
+          setDisplay(word.slice(0, display.length - 1));
+        }
       }
-    }, deleting ? speed / 2 : speed);
+    }, delay);
+
     return () => clearTimeout(timeout);
   }, [display, deleting, idx, words, speed, pause]);
+
   return display;
 }
 
@@ -312,6 +352,7 @@ const sectionTitle = { fontSize:"clamp(28px,4vw,40px)", fontWeight:700, marginBo
 // ── Nav ──
 function Nav({ theme, toggleTheme, currentToken }) {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 40);
@@ -325,9 +366,9 @@ function Nav({ theme, toggleTheme, currentToken }) {
     <nav
       style={{
         position:"fixed", top:0, left:0, right:0, zIndex:100,
-        background: scrolled ? currentToken.bg : "transparent",
-        borderBottom: scrolled ? `1px solid ${currentToken.border}` : "1px solid transparent",
-        transition: "background 0.2s",
+        background: scrolled || menuOpen ? currentToken.bg : "transparent",
+        borderBottom: scrolled || menuOpen ? `1px solid ${currentToken.border}` : "1px solid transparent",
+        transition: "background 0.2s, border-color 0.2s",
         padding:"0 5vw",
         display:"flex", alignItems:"center", justifyContent:"space-between",
         height:64,
@@ -336,13 +377,14 @@ function Nav({ theme, toggleTheme, currentToken }) {
     >
       <a
         href="#hero"
+        onClick={() => setMenuOpen(false)}
         style={{ fontWeight:600, fontSize:18, color:currentToken.accent, fontFamily:currentToken.fontMono, textDecoration:"none" }}
         aria-label="Mayur's Portfolio - Home"
       >
         MRB
       </a>
 
-      <div style={{ display:"flex", gap:28, alignItems:"center" }}>
+      <div className="nav-desktop" style={{ display:"flex", gap:28, alignItems:"center" }}>
         {links.map(l => (
           <a
             key={l}
@@ -373,7 +415,7 @@ function Nav({ theme, toggleTheme, currentToken }) {
         </button>
 
         <a
-          href="/MayurResume.pdf"
+          href={DATA.links.resume}
           target="_blank"
           rel="noopener noreferrer"
           className="btn-outline"
@@ -382,7 +424,64 @@ function Nav({ theme, toggleTheme, currentToken }) {
         >
           Resume
         </a>
+
+        <button
+          type="button"
+          className="nav-mobile-toggle"
+          onClick={() => setMenuOpen(prev => !prev)}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-nav-menu"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          style={{
+            background: "transparent",
+            border: `1.5px solid ${currentToken.border}`,
+            borderRadius: 6,
+            padding: "6px 10px",
+            cursor: "pointer",
+            fontSize: 16,
+            lineHeight: 1,
+            color: currentToken.text,
+          }}
+        >
+          {menuOpen ? "✕" : "☰"}
+        </button>
       </div>
+
+      {menuOpen && (
+        <div
+          id="mobile-nav-menu"
+          className="mobile-nav-menu"
+          style={{
+            position: "absolute",
+            top: "100%",
+            left: 0,
+            right: 0,
+            background: currentToken.bg,
+            borderBottom: `1px solid ${currentToken.border}`,
+            padding: "16px 5vw 20px",
+            flexDirection: "column",
+            gap: 14,
+            zIndex: 99,
+          }}
+        >
+          {links.map(l => (
+            <a
+              key={l}
+              href={`#${l.toLowerCase()}`}
+              onClick={() => setMenuOpen(false)}
+              style={{
+                color: currentToken.text,
+                textDecoration: "none",
+                fontSize: 15,
+                fontWeight: 500,
+                padding: "4px 0",
+              }}
+            >
+              {l}
+            </a>
+          ))}
+        </div>
+      )}
     </nav>
   );
 }
@@ -390,8 +489,7 @@ function Nav({ theme, toggleTheme, currentToken }) {
 // ── Hero ──
 function Hero({ currentToken }) {
   const token = currentToken;
-  const rotatingWords = ["Software Developer", "AI Enthusiast", "Data Science Learner", "Problem Solver", "Full-Stack Developer"];
-  const typed = useTypewriter(rotatingWords);
+  const typed = useTypewriter(ROTATING_WORDS);
 
   return (
     <section
@@ -417,11 +515,12 @@ function Hero({ currentToken }) {
 
         <h2
           style={{ fontSize:24, fontWeight:400, color:token.accent, marginBottom:24, minHeight:36 }}
-          aria-live="polite"
-          aria-atomic="true"
         >
-          {typed}
-          <span style={{ animation:"blink 1s step-end infinite" }}>|</span>
+          <span className="sr-only">{ROTATING_WORDS.join(", ")}</span>
+          <span aria-hidden="true">
+            {typed}
+            <span className="type-cursor">|</span>
+          </span>
         </h2>
 
         <p style={{ color:token.muted, fontSize:18, lineHeight:1.7, marginBottom:32 }}>
@@ -439,18 +538,21 @@ function Hero({ currentToken }) {
             { label:"LinkedIn", href:DATA.links.linkedin },
             { label:"CodeChef", href:DATA.links.codechef },
             { label:"Email",    href:`mailto:${DATA.links.email}` },
-          ].map(s => (
-            <a
-              key={s.label}
-              href={s.href}
-              target="_blank"
-              rel="noreferrer"
-              style={{ color:token.muted, fontSize:14, textDecoration:"underline", textUnderlineOffset:4 }}
-              aria-label={`Visit ${s.label}`}
-            >
-              {s.label}
-            </a>
-          ))}
+          ].map(s => {
+            const isMail = s.href.startsWith("mailto:");
+            return (
+              <a
+                key={s.label}
+                href={s.href}
+                target={isMail ? undefined : "_blank"}
+                rel={isMail ? undefined : "noreferrer"}
+                style={{ color:token.muted, fontSize:14, textDecoration:"underline", textUnderlineOffset:4 }}
+                aria-label={`Visit ${s.label}`}
+              >
+                {s.label}
+              </a>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -567,20 +669,20 @@ function Projects({ currentToken }) {
                   >
                     GitHub
                   </a>
-                  <a
-                    href={deployed ? p.live : "#projects"}
-                    onClick={(e) => {
-                      if (!deployed) {
-                        e.preventDefault();
-                        alert("This project is not deployed yet. The source code is on GitHub.");
-                      }
-                    }}
-                    target={deployed ? "_blank" : undefined}
-                    rel="noreferrer"
-                    style={{ color:token.accent, fontSize:14, textDecoration:"underline", textUnderlineOffset:4 }}
-                  >
-                    {deployed ? "Live demo" : "Not deployed"}
-                  </a>
+                  {deployed ? (
+                    <a
+                      href={p.live}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ color:token.accent, fontSize:14, textDecoration:"underline", textUnderlineOffset:4 }}
+                    >
+                      Live demo
+                    </a>
+                  ) : (
+                    <span style={{ color:token.muted, fontSize:14 }}>
+                      Not deployed
+                    </span>
+                  )}
                 </div>
               </div>
             );
@@ -639,7 +741,15 @@ function Contact({ currentToken }) {
   const [form, setForm] = useState({ name:"", email:"", message:"" });
   const [sent, setSent] = useState(false);
   const [formErrors, setFormErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
   const [loading, setLoading] = useState(false);
+  const sentTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (sentTimerRef.current) clearTimeout(sentTimerRef.current);
+    };
+  }, []);
 
   const validateForm = () => {
     const errors = {};
@@ -663,11 +773,15 @@ function Contact({ currentToken }) {
     }
 
     setFormErrors({});
+    setSubmitError("");
     setLoading(true);
     try {
       const response = await fetch("https://formspree.io/f/maqzzgge", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+        },
         body: JSON.stringify({
           name: form.name,
           email: form.email,
@@ -677,13 +791,14 @@ function Contact({ currentToken }) {
       if (response.ok) {
         setSent(true);
         setForm({ name: "", email: "", message: "" });
-        setTimeout(() => setSent(false), 4000);
+        if (sentTimerRef.current) clearTimeout(sentTimerRef.current);
+        sentTimerRef.current = setTimeout(() => setSent(false), 4000);
       } else {
-        alert("Your message was not sent. Please try again.");
+        setSubmitError("Your message was not sent. Please try again.");
       }
     } catch (error) {
       console.error("Error:", error);
-      alert("Your message was not sent. Check your internet connection and try again.");
+      setSubmitError("Your message was not sent. Check your internet connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -751,6 +866,7 @@ function Contact({ currentToken }) {
                   onChange={e => {
                     setForm({ ...form, [f.key]: e.target.value });
                     if (formErrors[f.key]) setFormErrors({ ...formErrors, [f.key]: "" });
+                    if (submitError) setSubmitError("");
                   }}
                   aria-invalid={!!formErrors[f.key]}
                   aria-describedby={formErrors[f.key] ? `${f.key}-error` : undefined}
@@ -780,6 +896,7 @@ function Contact({ currentToken }) {
                 onChange={e => {
                   setForm({ ...form, message: e.target.value });
                   if (formErrors.message) setFormErrors({ ...formErrors, message: "" });
+                  if (submitError) setSubmitError("");
                 }}
                 aria-invalid={!!formErrors.message}
                 aria-describedby={formErrors.message ? "message-error" : undefined}
@@ -825,6 +942,12 @@ function Contact({ currentToken }) {
               )}
             </button>
 
+            {submitError && (
+              <div role="alert" style={{ ...errorBox, marginTop: 14 }}>
+                {submitError}
+              </div>
+            )}
+
             <p style={{ marginTop:14, color:token.muted, fontSize:13, textAlign:"center" }}>
               Your details are only used to reply to you.
             </p>
@@ -856,7 +979,12 @@ function Footer({ currentToken }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const scrollToTop = () => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+  };
 
   return (
     <footer style={{
@@ -897,8 +1025,12 @@ function Footer({ currentToken }) {
 // ══════════════════════════════════════════════
 export default function Portfolio() {
   const [theme, setTheme] = useState(() => {
-    const saved = typeof window !== "undefined" ? localStorage.getItem("theme") : null;
-    return saved === "light" || saved === "dark" ? saved : "dark";
+    try {
+      const saved = typeof window !== "undefined" ? localStorage.getItem("theme") : null;
+      return saved === "light" || saved === "dark" ? saved : "dark";
+    } catch {
+      return "dark";
+    }
   });
 
   const currentToken = themes[theme];
@@ -909,7 +1041,11 @@ export default function Portfolio() {
 
   useEffect(() => {
     applyTheme(themes[theme]);
-    localStorage.setItem("theme", theme);
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      // Ignore storage errors when browser storage is restricted
+    }
   }, [theme]);
 
   const toggleTheme = () => setTheme(prev => (prev === "dark" ? "light" : "dark"));
