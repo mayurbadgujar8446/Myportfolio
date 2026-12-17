@@ -99,10 +99,13 @@ const themes = {
   dark: {
     bg: "#0f1419",
     surface: "#151b22",
+    surfaceTint: "rgba(21,27,34,0.72)",
     card: "#1a222b",
     border: "rgba(255,255,255,0.10)",
     accent: "#2dd4bf",
     accentAlt: "#5eead4",
+    particleRgb: "45,212,191",
+    isDark: true,
     onAccent: "#0f1419",
     text: "#e6edf3",
     muted: "#8b98a5",
@@ -112,10 +115,13 @@ const themes = {
   light: {
     bg: "#f8fafb",
     surface: "#eef2f4",
+    surfaceTint: "rgba(238,242,244,0.72)",
     card: "#ffffff",
     border: "rgba(0,0,0,0.12)",
     accent: "#0f766e",
     accentAlt: "#14b8a6",
+    particleRgb: "15,118,110",
+    isDark: false,
     onAccent: "#ffffff",
     text: "#14202b",
     muted: "#55636f",
@@ -341,6 +347,181 @@ function useTypewriter(words, speed = 120, pause = 1800) {
   }, [display, deleting, idx, words, speed, pause]);
 
   return display;
+}
+
+// ── Full-page Animated Neural Particles Canvas ──
+function NeuralBackground({ currentToken }) {
+  const canvasRef = useRef(null);
+  const tokenRef = useRef(currentToken);
+  const redrawStaticRef = useRef(null);
+
+  useEffect(() => {
+    tokenRef.current = currentToken;
+    if (redrawStaticRef.current) {
+      redrawStaticRef.current();
+    }
+  }, [currentToken]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let rafId = 0;
+    let width = 0;
+    let height = 0;
+    let particles = [];
+    const pointer = { x: null, y: null };
+    const linkDist = 140;
+
+    const createParticles = (w, h) => {
+      const count = Math.min(75, Math.max(28, Math.floor((w * h) / 22000)));
+      return Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: Math.random() * 1.4 + 1.1,
+      }));
+    };
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      particles = createParticles(width, height);
+    };
+
+    const drawFrame = (animate) => {
+      ctx.clearRect(0, 0, width, height);
+      const token = tokenRef.current;
+      const rgb = token.particleRgb;
+      const nodeAlpha = token.isDark ? 0.45 : 0.32;
+      const lineAlpha = token.isDark ? 0.18 : 0.13;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (animate) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+          p.x = Math.max(0, Math.min(width, p.x));
+          p.y = Math.max(0, Math.min(height, p.y));
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb}, ${nodeAlpha})`;
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const q = particles[j];
+          const dx = p.x - q.x;
+          const dy = p.y - q.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < linkDist) {
+            const alpha = (1 - dist / linkDist) * lineAlpha;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        if (pointer.x !== null && pointer.y !== null) {
+          const pdx = p.x - pointer.x;
+          const pdy = p.y - pointer.y;
+          const pDist = Math.hypot(pdx, pdy);
+          if (pDist < linkDist + 30) {
+            const alpha = (1 - pDist / (linkDist + 30)) * (lineAlpha * 1.6);
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+    };
+
+    const tick = () => {
+      drawFrame(true);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const startOrStatic = () => {
+      window.cancelAnimationFrame(rafId);
+      if (motionQuery.matches) {
+        drawFrame(false);
+      } else {
+        tick();
+      }
+    };
+
+    redrawStaticRef.current = () => {
+      if (motionQuery.matches) drawFrame(false);
+    };
+
+    const handleMouseMove = (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    };
+    const handleMouseLeave = () => {
+      pointer.x = null;
+      pointer.y = null;
+    };
+    const handleResize = () => {
+      resize();
+      if (motionQuery.matches) drawFrame(false);
+    };
+
+    resize();
+    startOrStatic();
+
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    window.addEventListener("blur", handleMouseLeave);
+    document.addEventListener("mouseleave", handleMouseLeave);
+    if (motionQuery.addEventListener) {
+      motionQuery.addEventListener("change", startOrStatic);
+    }
+
+    return () => {
+      redrawStaticRef.current = null;
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("blur", handleMouseLeave);
+      document.removeEventListener("mouseleave", handleMouseLeave);
+      if (motionQuery.removeEventListener) {
+        motionQuery.removeEventListener("change", startOrStatic);
+      }
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 0,
+        pointerEvents: "none",
+      }}
+    />
+  );
 }
 
 // ══════════════════════════════════════════════
@@ -605,7 +786,7 @@ function Skills({ currentToken }) {
   const ref = useRef();
   const visible = useInView(ref);
   return (
-    <section id="skills" ref={ref} style={{ padding:"100px 5vw", background:token.surface }}>
+    <section id="skills" ref={ref} style={{ padding:"100px 5vw", background:token.surfaceTint }}>
       <div style={{ maxWidth:1100, margin:"0 auto" }}>
         <h2 style={sectionTitle}>Skills</h2>
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))", gap:24 }}>
@@ -697,7 +878,7 @@ function Projects({ currentToken }) {
 function Experience({ currentToken }) {
   const token = currentToken;
   return (
-    <section id="experience" style={{ padding:"100px 5vw", background:token.surface }}>
+    <section id="experience" style={{ padding:"100px 5vw", background:token.surfaceTint }}>
       <div style={{ maxWidth:800, margin:"0 auto" }}>
         <h2 style={sectionTitle}>Experience</h2>
         <div style={{ position:"relative" }}>
@@ -1051,15 +1232,18 @@ export default function Portfolio() {
   const toggleTheme = () => setTheme(prev => (prev === "dark" ? "light" : "dark"));
 
   return (
-    <div style={{ background:currentToken.bg, color:currentToken.text, fontFamily:currentToken.fontSans }}>
-      <Nav theme={theme} toggleTheme={toggleTheme} currentToken={currentToken} />
-      <Hero currentToken={currentToken} />
-      <About currentToken={currentToken} />
-      <Skills currentToken={currentToken} />
-      <Projects currentToken={currentToken} />
-      <Experience currentToken={currentToken} />
-      <Contact currentToken={currentToken} />
-      <Footer currentToken={currentToken} />
+    <div style={{ position:"relative", minHeight:"100vh", background:currentToken.bg, color:currentToken.text, fontFamily:currentToken.fontSans }}>
+      <NeuralBackground currentToken={currentToken} />
+      <div style={{ position:"relative", zIndex:1 }}>
+        <Nav theme={theme} toggleTheme={toggleTheme} currentToken={currentToken} />
+        <Hero currentToken={currentToken} />
+        <About currentToken={currentToken} />
+        <Skills currentToken={currentToken} />
+        <Projects currentToken={currentToken} />
+        <Experience currentToken={currentToken} />
+        <Contact currentToken={currentToken} />
+        <Footer currentToken={currentToken} />
+      </div>
     </div>
   );
 }
