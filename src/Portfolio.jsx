@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import PortfolioChat from "./PortfolioChat";
 
 // ─── MAYUR'S COMPLETE PORTFOLIO DATA ───
 const DATA = {
@@ -173,7 +174,7 @@ const injectKeyframes = () => {
       border: 0;
     }
 
-    a:focus-visible, button:focus-visible, .input-field:focus-visible {
+    a:focus-visible, button:focus-visible, .input-field:focus-visible, #pf-chat-input:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -271,10 +272,19 @@ const injectKeyframes = () => {
 
       .input-field { padding: 10px 12px; font-size: 14px; }
       form { padding: 24px 20px !important; }
+      .pf-chat-form { padding: 10px 12px !important; }
 
+      .pf-chat-toggle {
+        bottom: 16px !important;
+        right: 16px !important;
+      }
+      .pf-chat-panel {
+        bottom: 80px !important;
+        right: 16px !important;
+      }
       button[aria-label="Scroll to top"] {
-        bottom: 20px !important;
-        right: 20px !important;
+        bottom: 21px !important;
+        right: 82px !important;
       }
     }
 
@@ -1185,8 +1195,8 @@ function Footer({ currentToken }) {
           onClick={scrollToTop}
           style={{
             position: "fixed",
-            bottom: 30,
-            right: 30,
+            bottom: 29,
+            right: 90,
             background: token.accent,
             color: token.onAccent,
             border: "none",
@@ -1250,6 +1260,7 @@ export default function Portfolio() {
         <Contact currentToken={currentToken} />
         <Footer currentToken={currentToken} />
       </div>
+      <PortfolioChat data={DATA} currentToken={currentToken} />
     </div>
   );
 }
