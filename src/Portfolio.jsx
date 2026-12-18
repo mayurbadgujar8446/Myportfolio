@@ -10,7 +10,7 @@ const DATA = {
 
   about: `I am a motivated Artificial Intelligence and Data Science student with a strong passion for technology, problem-solving, and innovation. I have developed solid programming skills in Python and data analysis tools such as NumPy and Pandas, enabling me to work effectively with data-driven applications and AI-related projects.
 
-In addition to my AI and data science background, I am proficient in full-stack web development, with experience building responsive and user-friendly web applications using HTML, CSS, Node.js, Express.js, and MySQL. I also possess a strong foundation in Data Structures and Algorithms, demonstrated by solving over 1,500 coding problems on competitive programming platforms.`,
+In addition to my AI and data science background, I am proficient in web development, with experience building responsive and user-friendly web applications using HTML, CSS, Node.js, Express.js, and MySQL. I also possess a strong foundation in Data Structures and Algorithms, demonstrated by solving over 1,500 coding problems on competitive programming platforms.`,
 
   links: {
     github: "https://github.com/mayurbadgujar8446",
@@ -26,14 +26,13 @@ In addition to my AI and data science background, I am proficient in full-stack 
     { name: "Data Science",            level: 60 },
     { name: "Operating Systems Basic", level: 65 },
     { name: "Web Development",         level: 60 },
-    { name: "Full-Stack Dev",          level: 60 },
     { name: "Computer Networks Basic", level: 50 },
   ],
 
   projects: [
     {
       title: "Smart Canteen Management System",
-      description: "A full-stack canteen management platform with OTP-based authentication, digital wallet functionality, order management, reward points, email bill generation, and an admin dashboard.",
+      description: "A web-based canteen management platform with OTP-based authentication, digital wallet functionality, order management, reward points, email bill generation, and an admin dashboard.",
       tags: ["Python", "Flask", "MySQL", "HTML", "CSS", "JavaScript"],
       github: "https://github.com/mayurbadgujar8446/SmartCanteenManagementSystem",
       live: "Not Deployed",
@@ -66,10 +65,10 @@ In addition to my AI and data science background, I am proficient in full-stack 
       role: "AI & Data Science Student",
       company: "Bachelor's Degree Program",
       period: "2024 – Present",
-      desc: "Pursuing a degree in Artificial Intelligence & Data Science with focus on machine learning, data analysis, and full-stack development.",
+      desc: "Pursuing a degree in Artificial Intelligence & Data Science with focus on machine learning, data analysis, and web development.",
     },
     {
-      role: "Full-Stack Developer",
+      role: "Web Developer",
       company: "Personal Projects",
       period: "2025 – Present",
       desc: "Built 4+ production-ready applications combining AI, web development, and database management with Python, Flask, and MySQL.",
@@ -89,7 +88,7 @@ In addition to my AI and data science background, I am proficient in full-stack 
   ],
 
   contactHeading: "Let's connect",
-  contactText: `I am always open to discussing new opportunities, innovative projects, and collaborations in Artificial Intelligence, Data Science, and Full-Stack Development. Whether you have a project idea, a job opportunity, or simply want to connect, feel free to reach out. I'll do my best to respond as soon as possible.`,
+  contactText: `I am always open to discussing new opportunities, innovative projects, and collaborations in Artificial Intelligence, Data Science, and Web Development. Whether you have a project idea, a job opportunity, or simply want to connect, feel free to reach out. I'll do my best to respond as soon as possible.`,
 };
 
 // ── Theme tokens ──
@@ -317,7 +316,6 @@ const ROTATING_WORDS = [
   "AI Enthusiast",
   "Data Science Learner",
   "Problem Solver",
-  "Full-Stack Developer",
 ];
 
 function useTypewriter(words, speed = 120, pause = 1800) {

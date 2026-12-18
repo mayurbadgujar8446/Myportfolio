@@ -203,7 +203,7 @@ export function answerPortfolioQuestion(rawQuestion, data) {
       id: "contact",
       keywords: ["contact", "email", "mail", "gmail", "reach", "message", "hire", "connect", "collaborate", "touch", "form"],
       handler: () => ({
-        text: `You can reach ${data.name} directly at ${data.links.email} or via the Contact form on this page.\n\nHe is open to discussing opportunities, projects, and collaborations in AI, Data Science, and Full-Stack Development.`,
+        text: `You can reach ${data.name} directly at ${data.links.email} or via the Contact form on this page.\n\nHe is open to discussing opportunities, projects, and collaborations in AI, Data Science, and Web Development.`,
         showEmailOptions: true,
         queryForEmail: "Connecting regarding an opportunity",
       }),
@@ -225,7 +225,7 @@ export function answerPortfolioQuestion(rawQuestion, data) {
         "language", "languages", "python", "mysql", "sql", "javascript", "java", "node", "nodejs", "node.js",
         "express", "flask", "numpy", "pandas", "html", "css", "react", "dsa", "algorithms", "oop",
         "operating system", "operating systems", "computer network", "computer networks", "machine learning",
-        "data science", "web development", "full stack", "full-stack", "fullstack", "git", "jupyter",
+        "data science", "web development", "git", "jupyter",
       ],
       handler: () => {
         const coreLevels = data.skills.map((s) => `${s.name} (${s.level}%)`).join(", ");
@@ -308,7 +308,7 @@ export function answerPortfolioQuestion(rawQuestion, data) {
       id: "about",
       keywords: ["who is mayur", "who is he", "about", "about mayur", "about him", "introduce", "introduction", "bio", "summary", "tell me about", "overview", "stats"],
       handler: () => ({
-        text: `${data.name} is a 3rd-year B.Tech Artificial Intelligence & Data Science student at R.C. Patel Institute of Technology, Shirpur (${EXTRA_PROFILE.location}).\n\nHe specializes in Python, Data Science (NumPy, Pandas), Full-Stack Web Development (Flask, Node.js, Express.js, MySQL, React), and Data Structures & Algorithms with 1,500+ coding problems solved on CodeChef and LeetCode and 4+ built projects.`,
+        text: `${data.name} is a 3rd-year B.Tech Artificial Intelligence & Data Science student at R.C. Patel Institute of Technology, Shirpur (${EXTRA_PROFILE.location}).\n\nHe specializes in Python, Data Science (NumPy, Pandas), Web Development (Flask, Node.js, Express.js, MySQL, React), and Data Structures & Algorithms with 1,500+ coding problems solved on CodeChef and LeetCode and 4+ built projects.`,
         links: [
           { label: "Resume (PDF)", href: data.links.resume },
           { label: "GitHub", href: data.links.github },
