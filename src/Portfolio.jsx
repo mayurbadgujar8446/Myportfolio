@@ -31,6 +31,13 @@ In addition to my AI and data science background, I am proficient in web develop
 
   projects: [
     {
+      title: "Clear Air Window",
+      description: "A web app that helps cricket players in India find cleaner nearby grounds using live OpenAQ v3 PM2.5/PM10 readings, Open-Meteo weather and visibility, CAMS regional air quality, and 7-day historical practice windows on an interactive map.",
+      tags: ["Python", "React", "Leaflet", "OpenAQ", "AWS", "Vercel"],
+      github: "https://github.com/mayurbadgujar8446/clear-air-window",
+      live: "https://clearairwindow.vercel.app/",
+    },
+    {
       title: "Smart Canteen Management System",
       description: "A web-based canteen management platform with OTP-based authentication, digital wallet functionality, order management, reward points, email bill generation, and an admin dashboard.",
       tags: ["Python", "Flask", "MySQL", "HTML", "CSS", "JavaScript"],
@@ -71,7 +78,7 @@ In addition to my AI and data science background, I am proficient in web develop
       role: "Web Developer",
       company: "Personal Projects",
       period: "2025 – Present",
-      desc: "Built 4+ production-ready applications combining AI, web development, and database management with Python, Flask, and MySQL.",
+      desc: "Built 5+ production-ready applications combining AI, web development, and database management with Python, Flask, and MySQL.",
     },
     {
       role: "Competitive Programmer",
@@ -82,7 +89,7 @@ In addition to my AI and data science background, I am proficient in web develop
   ],
 
   stats: [
-    { num: "4+", label: "Projects built" },
+    { num: "5+", label: "Projects built" },
     { num: "1500+", label: "Problems solved" },
     { num: "3rd year", label: "AI & Data Science student" },
   ],

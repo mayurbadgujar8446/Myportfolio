@@ -174,10 +174,11 @@ export function answerPortfolioQuestion(rawQuestion, data) {
 
   // Match individual projects first if clearly referenced
   const projectRules = [
-    { index: 0, keywords: ["canteen", "smart canteen", "otp", "wallet", "bill"] },
-    { index: 1, keywords: ["multilingual", "bot assistant", "chatbot", "semantic search", "sentence transformers", "pytorch", "nlp"] },
-    { index: 2, keywords: ["task management", "task-magament", "sqlite", "bootstrap"] },
-    { index: 3, keywords: ["scheduler", "task scheduler", "greedy", "dynamic programming"] },
+    { index: 0, keywords: ["clear air", "clear air window", "cricket", "air quality", "aqi", "pm2.5", "pm25", "openaq", "fog", "visibility"] },
+    { index: 1, keywords: ["canteen", "smart canteen", "otp", "wallet", "bill"] },
+    { index: 2, keywords: ["multilingual", "bot assistant", "chatbot", "semantic search", "sentence transformers", "pytorch", "nlp"] },
+    { index: 3, keywords: ["task management", "task-magament", "sqlite", "bootstrap"] },
+    { index: 4, keywords: ["scheduler", "task scheduler", "greedy", "dynamic programming"] },
   ];
 
   for (const rule of projectRules) {
@@ -187,7 +188,7 @@ export function answerPortfolioQuestion(rawQuestion, data) {
   }
 
   // Live / deployed projects query
-  if (hasAnyPhrase(norm, ["live", "deployed", "deployment", "demo", "hosted", "railway"])) {
+  if (hasAnyPhrase(norm, ["live", "deployed", "deployment", "demo", "hosted", "railway", "vercel"])) {
     const liveProjects = data.projects.filter((p) => p.live && p.live !== "Not Deployed");
     return {
       text: `Mayur currently has ${liveProjects.length} live deployed projects:\n\n${liveProjects
@@ -308,7 +309,7 @@ export function answerPortfolioQuestion(rawQuestion, data) {
       id: "about",
       keywords: ["who is mayur", "who is he", "about", "about mayur", "about him", "introduce", "introduction", "bio", "summary", "tell me about", "overview", "stats"],
       handler: () => ({
-        text: `${data.name} is a 3rd-year B.Tech Artificial Intelligence & Data Science student at R.C. Patel Institute of Technology, Shirpur (${EXTRA_PROFILE.location}).\n\nHe specializes in Python, Data Science (NumPy, Pandas), Web Development (Flask, Node.js, Express.js, MySQL, React), and Data Structures & Algorithms with 1,500+ coding problems solved on CodeChef and LeetCode and 4+ built projects.`,
+        text: `${data.name} is a 3rd-year B.Tech Artificial Intelligence & Data Science student at R.C. Patel Institute of Technology, Shirpur (${EXTRA_PROFILE.location}).\n\nHe specializes in Python, Data Science (NumPy, Pandas), Web Development (Flask, Node.js, Express.js, MySQL, React), and Data Structures & Algorithms with 1,500+ coding problems solved on CodeChef and LeetCode and 5+ built projects.`,
         links: [
           { label: "Resume (PDF)", href: data.links.resume },
           { label: "GitHub", href: data.links.github },
