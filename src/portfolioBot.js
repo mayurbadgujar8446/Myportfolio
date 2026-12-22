@@ -190,10 +190,11 @@ export function answerPortfolioQuestion(rawQuestion, data) {
   // Live / deployed projects query
   if (hasAnyPhrase(norm, ["live", "deployed", "deployment", "demo", "hosted", "railway", "vercel"])) {
     const liveProjects = data.projects.filter((p) => p.live && p.live !== "Not Deployed");
+    const otherProjects = data.projects.filter((p) => !p.live || p.live === "Not Deployed");
     return {
-      text: `Mayur currently has ${liveProjects.length} live deployed projects:\n\n${liveProjects
+      text: `Mayur currently has ${liveProjects.length} live deployed project${liveProjects.length === 1 ? "" : "s"}:\n\n${liveProjects
         .map((p) => `• ${p.title}: ${p.live}`)
-        .join("\n")}\n\nHis other projects (Smart Canteen Management System and Multilingual Bot Assistant) have their source code on GitHub.`,
+        .join("\n")}\n\nHis other projects (${otherProjects.map((p) => p.title).join(", ")}) have their source code on GitHub.`,
       links: liveProjects.map((p) => ({ label: p.title, href: p.live })),
     };
   }

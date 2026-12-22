@@ -56,14 +56,14 @@ In addition to my AI and data science background, I am proficient in web develop
       description: "A web-based task management application enabling users to create, organize, update, and monitor tasks efficiently through a responsive interface.",
       tags: ["Python", "Flask", "SQLite", "Bootstrap", "JavaScript"],
       github: "https://github.com/mayurbadgujar8446/Task-Magament-System",
-      live: "https://task-magament-system-production.up.railway.app/",
+      live: "Not Deployed",
     },
     {
       title: "Smart Task Scheduler",
       description: "An intelligent scheduling application using Greedy and Dynamic Programming algorithms to optimize task selection, maximize productivity, and manage work schedules.",
       tags: ["Python", "Flask", "Algorithms", "JavaScript"],
       github: "https://github.com/mayurbadgujar8446/TaskScheduler",
-      live: "https://taskscheduler-production-dee3.up.railway.app/",
+      live: "Not Deployed",
     },
   ],
 
