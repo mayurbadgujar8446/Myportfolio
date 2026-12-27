@@ -35,42 +35,42 @@ In addition to my AI and data science background, I am proficient in web develop
       description: "A Next.js and TypeScript web platform for Blox Fruits item values, WFL trade calculations, live Normal and Mirage stock tracking, community trade listings with Better Auth and PostgreSQL, and an admin console.",
       tags: ["Next.js", "TypeScript", "React", "PostgreSQL", "Better Auth", "Tailwind CSS"],
       github: "https://github.com/mayurbadgujar8446/blox-fruit_trade",
-      video: "",
+      video: "/videos/bloxfruit-trade.mp4",
     },
     {
       title: "Clear Air Window",
       description: "A web app that helps cricket players in India find cleaner nearby grounds using live OpenAQ v3 PM2.5/PM10 readings, Open-Meteo weather and visibility, CAMS regional air quality, and 7-day historical practice windows on an interactive map.",
       tags: ["Python", "React", "Leaflet", "OpenAQ", "AWS", "Vercel"],
       github: "https://github.com/mayurbadgujar8446/clear-air-window",
-      video: "",
+      video: "/videos/clear-air-window.mp4",
     },
     {
       title: "Smart Canteen Management System",
       description: "A web-based canteen management platform with OTP-based authentication, digital wallet functionality, order management, reward points, email bill generation, and an admin dashboard.",
       tags: ["Python", "Flask", "MySQL", "HTML", "CSS", "JavaScript"],
       github: "https://github.com/mayurbadgujar8446/SmartCanteenManagementSystem",
-      video: "",
+      video: "/videos/recess-bites.mp4",
     },
     {
       title: "Multilingual Bot Assistant",
       description: "An AI-powered multilingual chatbot using NLP and semantic search to provide intelligent responses across multiple languages through an interactive chat interface.",
       tags: ["Python", "Flask", "PyTorch", "NLP", "Sentence Transformers"],
       github: "https://github.com/mayurbadgujar8446/Multilingual-Bot-Assistant",
-      video: "",
+      video: "/videos/multilingual-bot-assistant.mp4",
     },
     {
       title: "Task Management System",
       description: "A web-based task management application enabling users to create, organize, update, and monitor tasks efficiently through a responsive interface.",
       tags: ["Python", "Flask", "SQLite", "Bootstrap", "JavaScript"],
       github: "https://github.com/mayurbadgujar8446/Task-Magament-System",
-      video: "",
+      video: "/videos/task-management-system.mp4",
     },
     {
       title: "Smart Task Scheduler",
       description: "An intelligent scheduling application using Greedy and Dynamic Programming algorithms to optimize task selection, maximize productivity, and manage work schedules.",
       tags: ["Python", "Flask", "Algorithms", "JavaScript"],
       github: "https://github.com/mayurbadgujar8446/TaskScheduler",
-      video: "",
+      video: "/videos/task-scheduler.mp4",
     },
   ],
 
@@ -991,6 +991,7 @@ function Projects({ currentToken }) {
                   src={activeVideo.url}
                   controls
                   autoPlay
+                  playsInline
                   style={{ width:"100%", maxHeight:"70vh", borderRadius:6, background:"#000" }}
                 />
               )}
