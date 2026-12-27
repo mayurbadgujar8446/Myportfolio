@@ -31,39 +31,46 @@ In addition to my AI and data science background, I am proficient in web develop
 
   projects: [
     {
+      title: "Blox Fruit Trade",
+      description: "A Next.js and TypeScript web platform for Blox Fruits item values, WFL trade calculations, live Normal and Mirage stock tracking, community trade listings with Better Auth and PostgreSQL, and an admin console.",
+      tags: ["Next.js", "TypeScript", "React", "PostgreSQL", "Better Auth", "Tailwind CSS"],
+      github: "https://github.com/mayurbadgujar8446/blox-fruit_trade",
+      video: "",
+    },
+    {
       title: "Clear Air Window",
       description: "A web app that helps cricket players in India find cleaner nearby grounds using live OpenAQ v3 PM2.5/PM10 readings, Open-Meteo weather and visibility, CAMS regional air quality, and 7-day historical practice windows on an interactive map.",
       tags: ["Python", "React", "Leaflet", "OpenAQ", "AWS", "Vercel"],
       github: "https://github.com/mayurbadgujar8446/clear-air-window",
-      live: "https://clearairwindow.vercel.app/",
+      video: "",
     },
     {
       title: "Smart Canteen Management System",
       description: "A web-based canteen management platform with OTP-based authentication, digital wallet functionality, order management, reward points, email bill generation, and an admin dashboard.",
       tags: ["Python", "Flask", "MySQL", "HTML", "CSS", "JavaScript"],
       github: "https://github.com/mayurbadgujar8446/SmartCanteenManagementSystem",
-      live: "Not Deployed",
+      video: "",
     },
     {
       title: "Multilingual Bot Assistant",
       description: "An AI-powered multilingual chatbot using NLP and semantic search to provide intelligent responses across multiple languages through an interactive chat interface.",
       tags: ["Python", "Flask", "PyTorch", "NLP", "Sentence Transformers"],
       github: "https://github.com/mayurbadgujar8446/Multilingual-Bot-Assistant",
-      live: "Not Deployed",
+      video: "",
     },
     {
       title: "Task Management System",
       description: "A web-based task management application enabling users to create, organize, update, and monitor tasks efficiently through a responsive interface.",
       tags: ["Python", "Flask", "SQLite", "Bootstrap", "JavaScript"],
       github: "https://github.com/mayurbadgujar8446/Task-Magament-System",
-      live: "Not Deployed",
+      video: "",
     },
     {
       title: "Smart Task Scheduler",
       description: "An intelligent scheduling application using Greedy and Dynamic Programming algorithms to optimize task selection, maximize productivity, and manage work schedules.",
       tags: ["Python", "Flask", "Algorithms", "JavaScript"],
       github: "https://github.com/mayurbadgujar8446/TaskScheduler",
-      live: "Not Deployed",
+      video: "",
     },
   ],
 
@@ -78,7 +85,7 @@ In addition to my AI and data science background, I am proficient in web develop
       role: "Web Developer",
       company: "Personal Projects",
       period: "2025 – Present",
-      desc: "Built 5+ production-ready applications combining AI, web development, and database management with Python, Flask, and MySQL.",
+      desc: "Built 6+ production-ready applications combining AI, web development, and database management with Python, Flask, Next.js, and SQL databases.",
     },
     {
       role: "Competitive Programmer",
@@ -89,7 +96,7 @@ In addition to my AI and data science background, I am proficient in web develop
   ],
 
   stats: [
-    { num: "5+", label: "Projects built" },
+    { num: "6+", label: "Projects built" },
     { num: "1500+", label: "Problems solved" },
     { num: "3rd year", label: "AI & Data Science student" },
   ],
@@ -839,15 +846,33 @@ function Skills({ currentToken }) {
 }
 
 // ── Projects ──
+function getEmbedVideoUrl(url) {
+  if (!url) return null;
+  const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/);
+  if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}`;
+  return null;
+}
+
 function Projects({ currentToken }) {
   const token = currentToken;
+  const [activeVideo, setActiveVideo] = useState(null);
+
+  useEffect(() => {
+    if (!activeVideo) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setActiveVideo(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeVideo]);
+
   return (
     <section id="projects" style={{ padding:"100px 5vw" }}>
       <div style={{ maxWidth:1100, margin:"0 auto" }}>
         <h2 style={sectionTitle}>Projects</h2>
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(320px,1fr))", gap:28 }}>
           {DATA.projects.map(p => {
-            const deployed = p.live !== "Not Deployed";
+            const hasVideo = Boolean(p.video && p.video.trim());
             return (
               <div key={p.title} className="card" style={{
                 background:token.card,
@@ -862,7 +887,7 @@ function Projects({ currentToken }) {
                   {p.tags.map(t => <span key={t} className="tag">{t}</span>)}
                 </div>
 
-                <div style={{ display:"flex", gap:20, marginTop:"auto" }}>
+                <div style={{ display:"flex", gap:20, marginTop:"auto", alignItems:"center" }}>
                   <a
                     href={p.github}
                     target="_blank"
@@ -871,18 +896,27 @@ function Projects({ currentToken }) {
                   >
                     GitHub
                   </a>
-                  {deployed ? (
-                    <a
-                      href={p.live}
-                      target="_blank"
-                      rel="noreferrer"
-                      style={{ color:token.accent, fontSize:14, textDecoration:"underline", textUnderlineOffset:4 }}
+                  {hasVideo ? (
+                    <button
+                      type="button"
+                      onClick={() => setActiveVideo({ title: p.title, url: p.video })}
+                      style={{
+                        background:"transparent",
+                        border:"none",
+                        padding:0,
+                        color:token.accent,
+                        fontSize:14,
+                        fontFamily:"inherit",
+                        cursor:"pointer",
+                        textDecoration:"underline",
+                        textUnderlineOffset:4,
+                      }}
                     >
-                      Live demo
-                    </a>
+                      Watch video
+                    </button>
                   ) : (
                     <span style={{ color:token.muted, fontSize:14 }}>
-                      Not deployed
+                      Video coming soon
                     </span>
                   )}
                 </div>
@@ -891,6 +925,79 @@ function Projects({ currentToken }) {
           })}
         </div>
       </div>
+
+      {activeVideo && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${activeVideo.title} demo video`}
+          onClick={() => setActiveVideo(null)}
+          style={{
+            position:"fixed",
+            inset:0,
+            background:"rgba(0,0,0,0.75)",
+            zIndex:200,
+            display:"flex",
+            alignItems:"center",
+            justifyContent:"center",
+            padding:20,
+          }}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              width:"min(820px, 100%)",
+              background:token.card,
+              border:`1px solid ${token.border}`,
+              borderRadius:10,
+              overflow:"hidden",
+            }}
+          >
+            <div style={{
+              display:"flex",
+              alignItems:"center",
+              justifyContent:"space-between",
+              padding:"14px 18px",
+              borderBottom:`1px solid ${token.border}`,
+            }}>
+              <h3 style={{ fontSize:16, fontWeight:700 }}>{activeVideo.title} — Video Demo</h3>
+              <button
+                type="button"
+                onClick={() => setActiveVideo(null)}
+                aria-label="Close video modal"
+                style={{
+                  background:"transparent",
+                  border:"none",
+                  color:token.muted,
+                  fontSize:18,
+                  cursor:"pointer",
+                  padding:"2px 6px",
+                }}
+              >
+                ✕
+              </button>
+            </div>
+            <div style={{ padding:16 }}>
+              {getEmbedVideoUrl(activeVideo.url) ? (
+                <iframe
+                  src={getEmbedVideoUrl(activeVideo.url)}
+                  title={`${activeVideo.title} video demo`}
+                  style={{ width:"100%", aspectRatio:"16 / 9", border:"none", borderRadius:6 }}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <video
+                  src={activeVideo.url}
+                  controls
+                  autoPlay
+                  style={{ width:"100%", maxHeight:"70vh", borderRadius:6, background:"#000" }}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

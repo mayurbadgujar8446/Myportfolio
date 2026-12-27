@@ -25,12 +25,12 @@ const EXTRA_PROFILE = {
     },
   ],
   technicalStack: {
-    languages: ["Python", "Java", "JavaScript", "SQL"],
+    languages: ["Python", "Java", "JavaScript", "TypeScript", "SQL"],
     dataScienceAi: ["NumPy", "Pandas", "Data Analysis", "Machine Learning Fundamentals", "PyTorch", "NLP", "Sentence Transformers"],
-    web: ["HTML5", "CSS3", "Flask", "Node.js", "Express.js", "RESTful APIs", "Bootstrap", "React"],
-    databases: ["MySQL", "SQLite"],
+    web: ["HTML5", "CSS3", "Flask", "Node.js", "Express.js", "RESTful APIs", "Bootstrap", "React", "Next.js", "Tailwind CSS"],
+    databases: ["MySQL", "SQLite", "PostgreSQL"],
     coreCs: ["Data Structures and Algorithms (DSA)", "Object-Oriented Programming (OOP)", "Operating Systems", "Computer Networks"],
-    tools: ["Git", "GitHub", "VS Code", "Jupyter Notebook"],
+    tools: ["Git", "GitHub", "VS Code", "Jupyter Notebook", "AWS", "Vercel"],
   },
   certifications: [
     "Solved 1,500+ coding problems on CodeChef and LeetCode",
@@ -72,16 +72,16 @@ const buildFallbackReply = (data, question, reason) => ({
 });
 
 const formatProjectReply = (project) => {
-  const liveInfo =
-    project.live && project.live !== "Not Deployed"
-      ? `Live Demo: ${project.live}`
-      : "Live Status: Not deployed (source code available on GitHub)";
+  const hasVideo = Boolean(project.video && project.video.trim());
+  const videoInfo = hasVideo
+    ? `Video Demo: ${project.video}`
+    : "Video Demo: Coming soon (source code available on GitHub)";
   const links = [{ label: "GitHub Repo", href: project.github }];
-  if (project.live && project.live !== "Not Deployed") {
-    links.push({ label: "Live Demo", href: project.live });
+  if (hasVideo) {
+    links.push({ label: "Watch Video", href: project.video });
   }
   return {
-    text: `${project.title}\n\n${project.description}\n\nTech stack: ${project.tags.join(", ")}\n${liveInfo}`,
+    text: `${project.title}\n\n${project.description}\n\nTech stack: ${project.tags.join(", ")}\n${videoInfo}`,
     links,
   };
 };
@@ -90,18 +90,22 @@ const formatProjectReply = (project) => {
 const CHECK_TECH_STOPWORDS = new Set([
   "mayur", "he", "you", "his", "the", "a", "an", "any", "this", "that", "how",
   "to", "with", "in", "on", "for", "about", "what", "which", "work", "use", "used",
+  "have", "has", "had", "got", "do", "make", "build", "know", "support",
+  "video", "videos", "demo", "demos", "projects", "resume", "degree", "internship",
   "programming", "language", "languages", "tech", "stack", "technology", "technologies",
   "framework", "frameworks", "skill", "skills", "coding", "code", "software", "web",
   "development", "developer", "data", "science", "ai", "full", "back", "front", "end",
 ]);
 
 const KNOWN_SKILL_TOKENS = new Set([
-  "python", "java", "javascript", "js", "sql", "mysql", "sqlite", "numpy", "pandas",
-  "pytorch", "nlp", "flask", "node", "nodejs", "node.js", "express", "expressjs", "express.js",
-  "html", "html5", "css", "css3", "bootstrap", "react", "rest", "api", "apis", "restful",
-  "dsa", "algorithm", "algorithms", "oop", "os", "operating", "network", "networks",
-  "git", "github", "vscode", "jupyter", "ml", "machine", "learning", "sentence", "transformers",
-  "japanese", "n5", "english",
+  "python", "java", "javascript", "js", "typescript", "ts", "sql", "mysql", "sqlite",
+  "postgresql", "postgres", "numpy", "pandas", "pytorch", "nlp", "flask", "node",
+  "nodejs", "node.js", "express", "expressjs", "express.js", "html", "html5", "css",
+  "css3", "bootstrap", "tailwind", "tailwindcss", "react", "next", "nextjs", "next.js",
+  "better", "auth", "leaflet", "rest", "api", "apis", "restful", "dsa", "algorithm",
+  "algorithms", "oop", "os", "operating", "network", "networks", "git", "github",
+  "vscode", "jupyter", "aws", "vercel", "ml", "machine", "learning", "sentence",
+  "transformers", "japanese", "n5", "english",
 ]);
 
 const checkSpecificTechQuestion = (normalized, data, originalQuestion) => {
@@ -174,11 +178,12 @@ export function answerPortfolioQuestion(rawQuestion, data) {
 
   // Match individual projects first if clearly referenced
   const projectRules = [
-    { index: 0, keywords: ["clear air", "clear air window", "cricket", "air quality", "aqi", "pm2.5", "pm25", "openaq", "fog", "visibility"] },
-    { index: 1, keywords: ["canteen", "smart canteen", "otp", "wallet", "bill"] },
-    { index: 2, keywords: ["multilingual", "bot assistant", "chatbot", "semantic search", "sentence transformers", "pytorch", "nlp"] },
-    { index: 3, keywords: ["task management", "task-magament", "sqlite", "bootstrap"] },
-    { index: 4, keywords: ["scheduler", "task scheduler", "greedy", "dynamic programming"] },
+    { index: 0, keywords: ["blox", "fruit", "blox fruit", "trade", "wfl", "mirage"] },
+    { index: 1, keywords: ["clear air", "clear air window", "cricket", "air quality", "aqi", "pm2.5", "pm25", "openaq", "fog", "visibility"] },
+    { index: 2, keywords: ["canteen", "smart canteen", "otp", "wallet", "bill"] },
+    { index: 3, keywords: ["multilingual", "bot assistant", "chatbot", "semantic search", "sentence transformers", "pytorch", "nlp"] },
+    { index: 4, keywords: ["task management", "task-magament", "sqlite", "bootstrap"] },
+    { index: 5, keywords: ["scheduler", "task scheduler", "greedy", "dynamic programming"] },
   ];
 
   for (const rule of projectRules) {
@@ -187,15 +192,20 @@ export function answerPortfolioQuestion(rawQuestion, data) {
     }
   }
 
-  // Live / deployed projects query
-  if (hasAnyPhrase(norm, ["live", "deployed", "deployment", "demo", "hosted", "railway", "vercel"])) {
-    const liveProjects = data.projects.filter((p) => p.live && p.live !== "Not Deployed");
-    const otherProjects = data.projects.filter((p) => !p.live || p.live === "Not Deployed");
+  // Video demo / deployment status query
+  if (hasAnyPhrase(norm, ["video", "videos", "walkthrough", "live", "deployed", "deployment", "demo", "hosted", "railway", "vercel"])) {
+    const withVideo = data.projects.filter((p) => p.video && p.video.trim());
+    if (withVideo.length > 0) {
+      return {
+        text: `Video demos are available for ${withVideo.length} project${withVideo.length === 1 ? "" : "s"}:\n\n${withVideo
+          .map((p) => `• ${p.title}: ${p.video}`)
+          .join("\n")}\n\nAll ${data.projects.length} projects have full source code on GitHub.`,
+        links: withVideo.map((p) => ({ label: `${p.title} Video`, href: p.video })),
+      };
+    }
     return {
-      text: `Mayur currently has ${liveProjects.length} live deployed project${liveProjects.length === 1 ? "" : "s"}:\n\n${liveProjects
-        .map((p) => `• ${p.title}: ${p.live}`)
-        .join("\n")}\n\nHis other projects (${otherProjects.map((p) => p.title).join(", ")}) have their source code on GitHub.`,
-      links: liveProjects.map((p) => ({ label: p.title, href: p.live })),
+      text: `Video demos for Mayur's ${data.projects.length} projects are coming soon. You can check the Projects section for the video option or explore all source repositories on GitHub.`,
+      links: [{ label: "GitHub Profile", href: data.links.github }],
     };
   }
 
@@ -216,7 +226,7 @@ export function answerPortfolioQuestion(rawQuestion, data) {
       handler: () => ({
         text: `Mayur has built ${data.projects.length} featured projects:\n\n${data.projects
           .map((p, i) => `${i + 1}. ${p.title} (${p.tags.slice(0, 4).join(", ")}) — ${p.description}`)
-          .join("\n\n")}\n\nAsk about any specific project name to see its GitHub or live demo link!`,
+          .join("\n\n")}\n\nAsk about any specific project name to see its GitHub or video link!`,
         links: [{ label: "GitHub Profile", href: data.links.github }],
       }),
     },
@@ -224,10 +234,11 @@ export function answerPortfolioQuestion(rawQuestion, data) {
       id: "skills",
       keywords: [
         "skill", "skills", "tech", "stack", "technology", "technologies", "tools", "framework", "frameworks",
-        "language", "languages", "python", "mysql", "sql", "javascript", "java", "node", "nodejs", "node.js",
-        "express", "flask", "numpy", "pandas", "html", "css", "react", "dsa", "algorithms", "oop",
-        "operating system", "operating systems", "computer network", "computer networks", "machine learning",
-        "data science", "web development", "git", "jupyter",
+        "language", "languages", "python", "mysql", "sql", "postgresql", "postgres", "javascript", "typescript", "ts",
+        "java", "node", "nodejs", "node.js", "express", "flask", "numpy", "pandas", "html", "css", "tailwind",
+        "react", "next", "nextjs", "next.js", "dsa", "algorithms", "oop", "operating system", "operating systems",
+        "computer network", "computer networks", "machine learning", "data science", "web development",
+        "git", "jupyter", "aws", "vercel",
       ],
       handler: () => {
         const coreLevels = data.skills.map((s) => `${s.name} (${s.level}%)`).join(", ");
@@ -308,9 +319,9 @@ export function answerPortfolioQuestion(rawQuestion, data) {
     },
     {
       id: "about",
-      keywords: ["who is mayur", "who is he", "about", "about mayur", "about him", "introduce", "introduction", "bio", "summary", "tell me about", "overview", "stats"],
+      keywords: ["who is mayur", "who is he", "about", "about mayur", "about him", "introduce", "introduction", "bio", "summary", "overview", "stats"],
       handler: () => ({
-        text: `${data.name} is a 3rd-year B.Tech Artificial Intelligence & Data Science student at R.C. Patel Institute of Technology, Shirpur (${EXTRA_PROFILE.location}).\n\nHe specializes in Python, Data Science (NumPy, Pandas), Web Development (Flask, Node.js, Express.js, MySQL, React), and Data Structures & Algorithms with 1,500+ coding problems solved on CodeChef and LeetCode and 5+ built projects.`,
+        text: `${data.name} is a 3rd-year B.Tech Artificial Intelligence & Data Science student at R.C. Patel Institute of Technology, Shirpur (${EXTRA_PROFILE.location}).\n\nHe specializes in Python, Data Science (NumPy, Pandas), Web Development (Flask, Node.js, Express.js, MySQL, React, Next.js), and Data Structures & Algorithms with 1,500+ coding problems solved on CodeChef and LeetCode and 6+ built projects.`,
         links: [
           { label: "Resume (PDF)", href: data.links.resume },
           { label: "GitHub", href: data.links.github },
