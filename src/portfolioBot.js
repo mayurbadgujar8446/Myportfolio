@@ -25,7 +25,7 @@ const EXTRA_PROFILE = {
     },
   ],
   technicalStack: {
-    languages: ["Python", "Java", "JavaScript", "TypeScript", "SQL"],
+    languages: ["Python", "Java", "C", "JavaScript", "TypeScript", "SQL"],
     dataScienceAi: ["NumPy", "Pandas", "Data Analysis", "Machine Learning Fundamentals", "PyTorch", "NLP", "Sentence Transformers"],
     web: ["HTML5", "CSS3", "Flask", "Node.js", "Express.js", "RESTful APIs", "Bootstrap", "React", "Next.js", "Tailwind CSS"],
     databases: ["MySQL", "SQLite", "PostgreSQL"],
@@ -33,7 +33,9 @@ const EXTRA_PROFILE = {
     tools: ["Git", "GitHub", "VS Code", "Jupyter Notebook", "AWS", "Vercel"],
   },
   certifications: [
-    "Solved 1,500+ coding problems on CodeChef and LeetCode",
+    "CodeChef 3-Star (Div 2, Rating 1,736 / Peak 2,000 across 42 contests; DSA peak 2,097) with 1,732 problems solved and 14 LeetCode solves (1,746+ total)",
+    "Diamond Problem Solver (1,000 solves), Gold Daily Streak (50 days), and Silver Contest Contender (25 contests) badges on CodeChef",
+    "CodeChef skill tests: Python 90% and C 53%",
     "Completed The Ultimate Job Ready Data Science Course - CodeWithHarry",
     "Completed Complete 2026 Python Bootcamp - CodeWithHarry",
     "Participated in the college-sponsored Japanese Language Program (N5 Level)",
@@ -98,7 +100,7 @@ const CHECK_TECH_STOPWORDS = new Set([
 ]);
 
 const KNOWN_SKILL_TOKENS = new Set([
-  "python", "java", "javascript", "js", "typescript", "ts", "sql", "mysql", "sqlite",
+  "python", "java", "c", "javascript", "js", "typescript", "ts", "sql", "mysql", "sqlite",
   "postgresql", "postgres", "numpy", "pandas", "pytorch", "nlp", "flask", "node",
   "nodejs", "node.js", "express", "expressjs", "express.js", "html", "html5", "css",
   "css3", "bootstrap", "tailwind", "tailwindcss", "react", "next", "nextjs", "next.js",
@@ -234,7 +236,7 @@ export function answerPortfolioQuestion(rawQuestion, data) {
       id: "skills",
       keywords: [
         "skill", "skills", "tech", "stack", "technology", "technologies", "tools", "framework", "frameworks",
-        "language", "languages", "python", "mysql", "sql", "postgresql", "postgres", "javascript", "typescript", "ts",
+        "language", "languages", "python", "c", "mysql", "sql", "postgresql", "postgres", "javascript", "typescript", "ts",
         "java", "node", "nodejs", "node.js", "express", "flask", "numpy", "pandas", "html", "css", "tailwind",
         "react", "next", "nextjs", "next.js", "dsa", "algorithms", "oop", "operating system", "operating systems",
         "computer network", "computer networks", "machine learning", "data science", "web development",
@@ -265,7 +267,7 @@ export function answerPortfolioQuestion(rawQuestion, data) {
       id: "experience",
       keywords: [
         "experience", "work", "internship", "internships", "intern", "career", "background",
-        "codechef", "leetcode", "competitive", "problem", "problems", "1500", "solved",
+        "codechef", "leetcode", "competitive", "rating", "stars", "badge", "badges", "problem", "problems", "1500", "1732", "solved",
       ],
       handler: () => {
         const mentionsInternship = hasAnyPhrase(norm, ["internship", "internships", "intern", "job"]);

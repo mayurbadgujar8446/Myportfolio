@@ -17,7 +17,7 @@ In addition to my AI and data science background, I am proficient in web develop
     linkedin: "https://www.linkedin.com/in/mayurrbadgujar",
     codechef: "https://www.codechef.com/users/mayur_badgujar",
     email: "mayurbadgujar8446@gmail.com",
-    resume: "/MayurResume.pdf",
+    resume: "/MasterResume.pdf",
   },
 
   skills: [
