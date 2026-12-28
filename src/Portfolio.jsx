@@ -25,18 +25,12 @@ In addition to my AI and data science background, I am proficient in web develop
     { name: "Java" },
     { name: "C" },
     { name: "JavaScript" },
-    { name: "TypeScript" },
-    { name: "SQL" },
     { name: "Data Science" },
     { name: "NumPy & Pandas" },
     { name: "Machine Learning" },
-    { name: "PyTorch & NLP" },
     { name: "Web Development" },
-    { name: "React & Next.js" },
-    { name: "Flask" },
-    { name: "Node.js & Express.js" },
     { name: "MySQL" },
-    { name: "PostgreSQL" },
+    { name: "DBMS" },
     { name: "Data Structures & Algorithms" },
     { name: "Operating Systems Basic" },
     { name: "Computer Networks Basic" },
@@ -243,10 +237,66 @@ const injectKeyframes = () => {
     .card { transition: border-color 0.2s; }
     .card:hover { border-color: var(--accent) !important; }
 
+    .pf-window-frame {
+      background: var(--border);
+      padding: 1.5px;
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+    .pf-window-frame:hover {
+      background: var(--accent);
+      transform: translateY(-3px);
+    }
+    .pf-window-frame-static:hover {
+      transform: none;
+    }
+    .pf-window-body {
+      background: var(--card);
+      clip-path: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 17px 100%, 0 calc(100% - 17px));
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .pf-window-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: ${fontMono};
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .pf-skill-frame {
+      background: var(--border);
+      padding: 1.5px;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .pf-skill-frame:hover {
+      background: var(--accent);
+      transform: translateY(-2px);
+    }
+    .pf-skill-body {
+      background: var(--card);
+      clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 100%;
+    }
+
     .tag {
       color: var(--muted);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 4px;
+      border-radius: 8px 2px 8px 2px;
       padding: 3px 10px;
       font-size: 12px;
       font-family: ${fontMono};
@@ -270,7 +320,8 @@ const injectKeyframes = () => {
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .fade-up, .type-cursor { animation: none; transition: none; }
+      .fade-up, .type-cursor, .pf-window-frame, .pf-skill-frame { animation: none; transition: none; }
+      .pf-window-frame:hover, .pf-skill-frame:hover { transform: none; }
     }
 
     /* ──── MOBILE ──── */
@@ -289,6 +340,7 @@ const injectKeyframes = () => {
       #projects > div > div { grid-template-columns: 1fr !important; gap: 16px !important; }
 
       .card { padding: 20px !important; }
+      .pf-window-inner { padding: 18px 16px !important; }
 
       .input-field { padding: 10px 12px; font-size: 14px; }
       form { padding: 24px 20px !important; }
@@ -784,17 +836,14 @@ function About({ currentToken }) {
         </div>
 
         <div style={{ display:"flex", justifyContent:"center" }}>
-          <div style={{
-            width:280, height:280, borderRadius:8,
-            background:token.card,
-            border:`1px solid ${token.border}`,
-            overflow:"hidden",
-          }}>
-            <img
-              src={DATA.profileImage}
-              alt="Mayur Ravindra Badgujar"
-              style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }}
-            />
+          <div className="pf-window-frame pf-window-frame-static" style={{ width:284, height:284 }}>
+            <div className="pf-window-body" style={{ overflow:"hidden" }}>
+              <img
+                src={DATA.profileImage}
+                alt="Mayur Ravindra Badgujar"
+                style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -809,14 +858,32 @@ function Skills({ currentToken }) {
     <section id="skills" style={{ padding:"100px 5vw", background:token.surfaceTint }}>
       <div style={{ maxWidth:1100, margin:"0 auto" }}>
         <h2 style={sectionTitle}>Skills</h2>
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))", gap:20 }}>
-          {DATA.skills.map(sk => (
-            <div key={sk.name} className="card" style={{
-              background:token.card, border:`1px solid ${token.border}`,
-              borderRadius:8, padding:"22px 26px",
-              display:"flex", alignItems:"center",
-            }}>
-              <span style={{ fontWeight:600, fontSize:15 }}>{sk.name}</span>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(230px,1fr))", gap:16 }}>
+          {DATA.skills.map((sk, idx) => (
+            <div key={sk.name} className="pf-skill-frame">
+              <div className="pf-skill-body">
+                <div style={{ display:"flex", alignItems:"center", gap:12, minWidth:0 }}>
+                  <span
+                    style={{
+                      width:3,
+                      height:20,
+                      borderRadius:2,
+                      background:token.accent,
+                      flexShrink:0,
+                    }}
+                    aria-hidden="true"
+                  />
+                  <span style={{ fontWeight:600, fontSize:15 }}>{sk.name}</span>
+                </div>
+                <span style={{
+                  fontFamily:token.fontMono,
+                  fontSize:11,
+                  color:token.muted,
+                  flexShrink:0,
+                }}>
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+              </div>
             </div>
           ))}
         </div>
@@ -851,54 +918,73 @@ function Projects({ currentToken }) {
       <div style={{ maxWidth:1100, margin:"0 auto" }}>
         <h2 style={sectionTitle}>Projects</h2>
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(320px,1fr))", gap:28 }}>
-          {DATA.projects.map(p => {
+          {DATA.projects.map((p, idx) => {
             const hasVideo = Boolean(p.video && p.video.trim());
             return (
-              <div key={p.title} className="card" style={{
-                background:token.card,
-                border:`1px solid ${token.border}`,
-                borderRadius:8, padding:"28px",
-                display:"flex", flexDirection:"column",
-              }}>
-                <h3 style={{ fontSize:20, fontWeight:700, marginBottom:10 }}>{p.title}</h3>
-                <p style={{ color:token.muted, fontSize:14, lineHeight:1.7, marginBottom:20 }}>{p.description}</p>
-
-                <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:24 }}>
-                  {p.tags.map(t => <span key={t} className="tag">{t}</span>)}
-                </div>
-
-                <div style={{ display:"flex", gap:20, marginTop:"auto", alignItems:"center" }}>
-                  <a
-                    href={p.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ color:token.text, fontSize:14, textDecoration:"underline", textUnderlineOffset:4 }}
-                  >
-                    GitHub
-                  </a>
-                  {hasVideo ? (
-                    <button
-                      type="button"
-                      onClick={() => setActiveVideo({ title: p.title, url: p.video })}
-                      style={{
-                        background:"transparent",
-                        border:"none",
-                        padding:0,
-                        color:token.accent,
-                        fontSize:14,
-                        fontFamily:"inherit",
-                        cursor:"pointer",
-                        textDecoration:"underline",
-                        textUnderlineOffset:4,
-                      }}
-                    >
-                      Watch video
-                    </button>
-                  ) : (
-                    <span style={{ color:token.muted, fontSize:14 }}>
-                      Video coming soon
+              <div key={p.title} className="pf-window-frame">
+                <div className="pf-window-body">
+                  <div className="pf-window-bar">
+                    <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+                      <span
+                        style={{
+                          width:8,
+                          height:8,
+                          borderRadius:"50%",
+                          background:token.accent,
+                          display:"inline-block",
+                        }}
+                        aria-hidden="true"
+                      />
+                      <span>PROJECT // {String(idx + 1).padStart(2, "0")}</span>
+                    </div>
+                    <span style={{ color: hasVideo ? token.accent : token.muted }}>
+                      {hasVideo ? "DEMO READY" : "REPO"}
                     </span>
-                  )}
+                  </div>
+
+                  <div className="pf-window-inner" style={{ padding:"24px 26px 26px", display:"flex", flexDirection:"column", flex:1 }}>
+                    <h3 style={{ fontSize:20, fontWeight:700, marginBottom:10 }}>{p.title}</h3>
+                    <p style={{ color:token.muted, fontSize:14, lineHeight:1.7, marginBottom:20 }}>{p.description}</p>
+
+                    <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:24 }}>
+                      {p.tags.map(t => <span key={t} className="tag">{t}</span>)}
+                    </div>
+
+                    <div style={{ display:"flex", gap:20, marginTop:"auto", paddingTop:14, borderTop:`1px solid ${token.border}`, alignItems:"center" }}>
+                      <a
+                        href={p.github}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ color:token.text, fontSize:14, fontWeight:500, textDecoration:"underline", textUnderlineOffset:4 }}
+                      >
+                        GitHub
+                      </a>
+                      {hasVideo ? (
+                        <button
+                          type="button"
+                          onClick={() => setActiveVideo({ title: p.title, url: p.video })}
+                          style={{
+                            background:"transparent",
+                            border:"none",
+                            padding:0,
+                            color:token.accent,
+                            fontSize:14,
+                            fontWeight:600,
+                            fontFamily:"inherit",
+                            cursor:"pointer",
+                            textDecoration:"underline",
+                            textUnderlineOffset:4,
+                          }}
+                        >
+                          Watch video
+                        </button>
+                      ) : (
+                        <span style={{ color:token.muted, fontSize:14 }}>
+                          Video coming soon
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             );
@@ -915,7 +1001,7 @@ function Projects({ currentToken }) {
           style={{
             position:"fixed",
             inset:0,
-            background:"rgba(0,0,0,0.75)",
+            background:"rgba(0,0,0,0.78)",
             zIndex:200,
             display:"flex",
             alignItems:"center",
@@ -924,57 +1010,65 @@ function Projects({ currentToken }) {
           }}
         >
           <div
+            className="pf-window-frame pf-window-frame-static"
             onClick={e => e.stopPropagation()}
             style={{
               width:"min(820px, 100%)",
-              background:token.card,
-              border:`1px solid ${token.border}`,
-              borderRadius:10,
-              overflow:"hidden",
+              background:token.accent,
             }}
           >
-            <div style={{
-              display:"flex",
-              alignItems:"center",
-              justifyContent:"space-between",
-              padding:"14px 18px",
-              borderBottom:`1px solid ${token.border}`,
-            }}>
-              <h3 style={{ fontSize:16, fontWeight:700 }}>{activeVideo.title} — Video Demo</h3>
-              <button
-                type="button"
-                onClick={() => setActiveVideo(null)}
-                aria-label="Close video modal"
-                style={{
-                  background:"transparent",
-                  border:"none",
-                  color:token.muted,
-                  fontSize:18,
-                  cursor:"pointer",
-                  padding:"2px 6px",
-                }}
-              >
-                ✕
-              </button>
-            </div>
-            <div style={{ padding:16 }}>
-              {getEmbedVideoUrl(activeVideo.url) ? (
-                <iframe
-                  src={getEmbedVideoUrl(activeVideo.url)}
-                  title={`${activeVideo.title} video demo`}
-                  style={{ width:"100%", aspectRatio:"16 / 9", border:"none", borderRadius:6 }}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              ) : (
-                <video
-                  src={activeVideo.url}
-                  controls
-                  autoPlay
-                  playsInline
-                  style={{ width:"100%", maxHeight:"70vh", borderRadius:6, background:"#000" }}
-                />
-              )}
+            <div className="pf-window-body">
+              <div className="pf-window-bar" style={{ padding:"12px 22px 12px 18px" }}>
+                <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+                  <span
+                    style={{
+                      width:8,
+                      height:8,
+                      borderRadius:"50%",
+                      background:token.accent,
+                      display:"inline-block",
+                    }}
+                    aria-hidden="true"
+                  />
+                  <h3 style={{ fontSize:14, fontWeight:700, color:token.text, fontFamily:token.fontSans }}>
+                    {activeVideo.title} — Video Demo
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveVideo(null)}
+                  aria-label="Close video modal"
+                  style={{
+                    background:"transparent",
+                    border:"none",
+                    color:token.muted,
+                    fontSize:18,
+                    cursor:"pointer",
+                    padding:"2px 6px",
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
+              <div style={{ padding:16 }}>
+                {getEmbedVideoUrl(activeVideo.url) ? (
+                  <iframe
+                    src={getEmbedVideoUrl(activeVideo.url)}
+                    title={`${activeVideo.title} video demo`}
+                    style={{ width:"100%", aspectRatio:"16 / 9", border:"none", borderRadius:6 }}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <video
+                    src={activeVideo.url}
+                    controls
+                    autoPlay
+                    playsInline
+                    style={{ width:"100%", maxHeight:"70vh", borderRadius:6, background:"#000" }}
+                  />
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -997,25 +1091,24 @@ function Experience({ currentToken }) {
           }} />
 
           {DATA.experience.map(exp => (
-            <div key={exp.role} style={{ display:"flex", gap:28, marginBottom:40 }}>
+            <div key={exp.role} style={{ display:"flex", gap:28, marginBottom:36 }}>
               <div style={{ paddingTop:22, flexShrink:0 }}>
                 <div style={{
                   width:14, height:14, borderRadius:"50%",
                   background:token.accent, border:`3px solid ${token.surface}`,
                 }} />
               </div>
-              <div style={{
-                background:token.card, border:`1px solid ${token.border}`,
-                borderRadius:8, padding:"20px 24px", flex:1,
-              }}>
-                <div style={{ display:"flex", justifyContent:"space-between", flexWrap:"wrap", gap:8, marginBottom:6 }}>
-                  <div>
-                    <h3 style={{ fontWeight:700, fontSize:17 }}>{exp.role}</h3>
-                    <span style={{ color:token.accent, fontSize:14 }}>{exp.company}</span>
+              <div className="pf-window-frame" style={{ flex:1 }}>
+                <div className="pf-window-body">
+                  <div className="pf-window-bar">
+                    <span style={{ color:token.accent }}>{exp.company}</span>
+                    <span>{exp.period}</span>
                   </div>
-                  <span style={{ color:token.muted, fontSize:13, fontFamily:token.fontMono }}>{exp.period}</span>
+                  <div className="pf-window-inner" style={{ padding:"18px 24px 22px" }}>
+                    <h3 style={{ fontWeight:700, fontSize:17, marginBottom:8 }}>{exp.role}</h3>
+                    <p style={{ color:token.muted, fontSize:14, lineHeight:1.7 }}>{exp.desc}</p>
+                  </div>
                 </div>
-                <p style={{ color:token.muted, fontSize:14, lineHeight:1.7, marginTop:8 }}>{exp.desc}</p>
               </div>
             </div>
           ))}
@@ -1119,23 +1212,30 @@ function Contact({ currentToken }) {
         {sent ? (
           <div
             role="status"
-            style={{
-              border:`1px solid ${token.accent}`,
-              borderRadius:8, padding:32, color:token.accent, fontSize:18, fontWeight:600,
-            }}
+            className="pf-window-frame pf-window-frame-static"
+            style={{ background: token.accent }}
           >
-            Message sent. I'll get back to you soon.
+            <div className="pf-window-body" style={{ padding:32, color:token.accent, fontSize:18, fontWeight:600 }}>
+              Message sent. I'll get back to you soon.
+            </div>
           </div>
         ) : (
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            aria-label="Contact form"
-            style={{
-              background:token.card, border:`1px solid ${token.border}`,
-              borderRadius:8, padding:"40px 36px", textAlign:"left",
-            }}
-          >
+          <div className="pf-window-frame pf-window-frame-static">
+            <div className="pf-window-body">
+              <div className="pf-window-bar">
+                <span>MESSAGE // DIRECT</span>
+                <span style={{ color:token.accent }}>OPEN</span>
+              </div>
+              <form
+                onSubmit={handleSubmit}
+                noValidate
+                aria-label="Contact form"
+                style={{
+                  background:token.card,
+                  padding:"32px 34px 36px",
+                  textAlign:"left",
+                }}
+              >
             {[
               { key:"name",  label:"Name",  type:"text",  placeholder:"Your name" },
               { key:"email", label:"Email", type:"email", placeholder:"you@example.com" },
@@ -1241,7 +1341,9 @@ function Contact({ currentToken }) {
             <p style={{ marginTop:14, color:token.muted, fontSize:13, textAlign:"center" }}>
               Your details are only used to reply to you.
             </p>
-          </form>
+              </form>
+            </div>
+          </div>
         )}
 
         <p style={{ marginTop:32, color:token.muted, fontSize:14 }}>

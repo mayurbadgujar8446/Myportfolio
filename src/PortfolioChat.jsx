@@ -138,15 +138,15 @@ export default function PortfolioChat({ data, currentToken }) {
   };
 
   const shadow = token.isDark
-    ? "0 20px 50px rgba(0, 0, 0, 0.55)"
-    : "0 20px 50px rgba(15, 23, 42, 0.16)";
+    ? "drop-shadow(0 20px 38px rgba(0, 0, 0, 0.55))"
+    : "drop-shadow(0 18px 34px rgba(15, 23, 42, 0.16))";
 
   return (
     <>
       {open && (
         <div
           id="portfolio-chat-panel"
-          className="pf-chat-panel"
+          className="pf-chat-panel pf-window-frame pf-window-frame-static"
           role="dialog"
           aria-label="Ask questions about Mayur"
           style={{
@@ -155,17 +155,12 @@ export default function PortfolioChat({ data, currentToken }) {
             right: 24,
             width: "min(380px, calc(100vw - 32px))",
             height: "min(520px, calc(100vh - 124px))",
-            background: token.card,
-            border: `1px solid ${token.border}`,
-            borderRadius: 12,
-            boxShadow: shadow,
-            display: "flex",
-            flexDirection: "column",
-            overflow: "hidden",
+            filter: shadow,
             zIndex: 120,
             fontFamily: token.fontSans,
           }}
         >
+          <div className="pf-window-body" style={{ overflow: "hidden" }}>
           {/* Header */}
           <div
             style={{
@@ -484,6 +479,7 @@ export default function PortfolioChat({ data, currentToken }) {
               <SendIcon />
             </button>
           </form>
+          </div>
         </div>
       )}
 
@@ -502,11 +498,11 @@ export default function PortfolioChat({ data, currentToken }) {
           right: 24,
           width: 54,
           height: 54,
-          borderRadius: "50%",
+          borderRadius: "16px 4px 16px 4px",
           background: token.accent,
           color: token.onAccent,
           border: `1px solid ${token.border}`,
-          boxShadow: shadow,
+          boxShadow: token.isDark ? "0 14px 32px rgba(0,0,0,0.45)" : "0 14px 32px rgba(15,23,42,0.18)",
           display: "inline-flex",
           alignItems: "center",
           justifyContent: "center",

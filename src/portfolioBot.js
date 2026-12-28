@@ -100,7 +100,7 @@ const CHECK_TECH_STOPWORDS = new Set([
 ]);
 
 const KNOWN_SKILL_TOKENS = new Set([
-  "python", "java", "c", "javascript", "js", "typescript", "ts", "sql", "mysql", "sqlite",
+  "python", "java", "c", "javascript", "js", "typescript", "ts", "sql", "mysql", "sqlite", "dbms",
   "postgresql", "postgres", "numpy", "pandas", "pytorch", "nlp", "flask", "node",
   "nodejs", "node.js", "express", "expressjs", "express.js", "html", "html5", "css",
   "css3", "bootstrap", "tailwind", "tailwindcss", "react", "next", "nextjs", "next.js",
@@ -236,7 +236,7 @@ export function answerPortfolioQuestion(rawQuestion, data) {
       id: "skills",
       keywords: [
         "skill", "skills", "tech", "stack", "technology", "technologies", "tools", "framework", "frameworks",
-        "language", "languages", "python", "c", "mysql", "sql", "postgresql", "postgres", "javascript", "typescript", "ts",
+        "language", "languages", "python", "c", "mysql", "dbms", "sql", "postgresql", "postgres", "javascript", "typescript", "ts",
         "java", "node", "nodejs", "node.js", "express", "flask", "numpy", "pandas", "html", "css", "tailwind",
         "react", "next", "nextjs", "next.js", "dsa", "algorithms", "oop", "operating system", "operating systems",
         "computer network", "computer networks", "machine learning", "data science", "web development",
