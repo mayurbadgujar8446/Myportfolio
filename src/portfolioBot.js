@@ -243,10 +243,10 @@ export function answerPortfolioQuestion(rawQuestion, data) {
         "git", "jupyter", "aws", "vercel",
       ],
       handler: () => {
-        const coreLevels = data.skills.map((s) => `${s.name} (${s.level}%)`).join(", ");
+        const coreSkills = data.skills.map((s) => s.name).join(", ");
         const stack = EXTRA_PROFILE.technicalStack;
         return {
-          text: `Portfolio skill highlights: ${coreLevels}.\n\nFull technical stack:\n• Languages: ${stack.languages.join(", ")}\n• AI & Data Science: ${stack.dataScienceAi.join(", ")}\n• Web & APIs: ${stack.web.join(", ")}\n• Databases: ${stack.databases.join(", ")}\n• Core CS & Tools: ${stack.coreCs.join(", ")}; ${stack.tools.join(", ")}`,
+          text: `Portfolio skill highlights: ${coreSkills}.\n\nFull technical stack:\n• Languages: ${stack.languages.join(", ")}\n• AI & Data Science: ${stack.dataScienceAi.join(", ")}\n• Web & APIs: ${stack.web.join(", ")}\n• Databases: ${stack.databases.join(", ")}\n• Core CS & Tools: ${stack.coreCs.join(", ")}; ${stack.tools.join(", ")}`,
         };
       },
     },

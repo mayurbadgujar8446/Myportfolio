@@ -21,12 +21,12 @@ In addition to my AI and data science background, I am proficient in web develop
   },
 
   skills: [
-    { name: "Python",                  level: 80 },
-    { name: "MySQL",                   level: 75 },
-    { name: "Data Science",            level: 60 },
-    { name: "Operating Systems Basic", level: 65 },
-    { name: "Web Development",         level: 60 },
-    { name: "Computer Networks Basic", level: 50 },
+    { name: "Python" },
+    { name: "MySQL" },
+    { name: "Data Science" },
+    { name: "Operating Systems Basic" },
+    { name: "Web Development" },
+    { name: "Computer Networks Basic" },
   ],
 
   projects: [
@@ -229,13 +229,6 @@ const injectKeyframes = () => {
     .card { transition: border-color 0.2s; }
     .card:hover { border-color: var(--accent) !important; }
 
-    .skill-bar-fill {
-      height: 100%;
-      border-radius: 3px;
-      background: var(--accent);
-      transition: width 1s ease;
-    }
-
     .tag {
       color: var(--muted);
       border: 1px solid var(--border);
@@ -263,7 +256,7 @@ const injectKeyframes = () => {
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .fade-up, .skill-bar-fill, .type-cursor { animation: none; transition: none; }
+      .fade-up, .type-cursor { animation: none; transition: none; }
     }
 
     /* ──── MOBILE ──── */
@@ -312,19 +305,6 @@ const injectKeyframes = () => {
 };
 
 // ── Hooks ──
-function useInView(ref, threshold = 0.15) {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } },
-      { threshold }
-    );
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [ref, threshold]);
-  return visible;
-}
-
 const ROTATING_WORDS = [
   "Software Developer",
   "AI Enthusiast",
@@ -811,32 +791,18 @@ function About({ currentToken }) {
 // ── Skills ──
 function Skills({ currentToken }) {
   const token = currentToken;
-  const ref = useRef();
-  const visible = useInView(ref);
   return (
-    <section id="skills" ref={ref} style={{ padding:"100px 5vw", background:token.surfaceTint }}>
+    <section id="skills" style={{ padding:"100px 5vw", background:token.surfaceTint }}>
       <div style={{ maxWidth:1100, margin:"0 auto" }}>
         <h2 style={sectionTitle}>Skills</h2>
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))", gap:24 }}>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))", gap:20 }}>
           {DATA.skills.map(sk => (
             <div key={sk.name} className="card" style={{
               background:token.card, border:`1px solid ${token.border}`,
-              borderRadius:8, padding:"24px 28px",
+              borderRadius:8, padding:"22px 26px",
+              display:"flex", alignItems:"center",
             }}>
-              <div style={{ display:"flex", justifyContent:"space-between", marginBottom:12, alignItems:"center" }}>
-                <span style={{ fontWeight:600, fontSize:15 }}>{sk.name}</span>
-                <span style={{ fontFamily:token.fontMono, fontSize:13, color:token.accent }}>{sk.level}%</span>
-              </div>
-              <div
-                style={{ background:token.border, borderRadius:3, height:6, overflow:"hidden" }}
-                role="progressbar"
-                aria-valuenow={sk.level}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={`${sk.name} proficiency`}
-              >
-                <div className="skill-bar-fill" style={{ width: visible ? `${sk.level}%` : "0%" }} />
-              </div>
+              <span style={{ fontWeight:600, fontSize:15 }}>{sk.name}</span>
             </div>
           ))}
         </div>
