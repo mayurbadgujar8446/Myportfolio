@@ -22,11 +22,25 @@ In addition to my AI and data science background, I am proficient in web develop
 
   skills: [
     { name: "Python" },
-    { name: "MySQL" },
+    { name: "Java" },
+    { name: "C" },
+    { name: "JavaScript" },
+    { name: "TypeScript" },
+    { name: "SQL" },
     { name: "Data Science" },
-    { name: "Operating Systems Basic" },
+    { name: "NumPy & Pandas" },
+    { name: "Machine Learning" },
+    { name: "PyTorch & NLP" },
     { name: "Web Development" },
+    { name: "React & Next.js" },
+    { name: "Flask" },
+    { name: "Node.js & Express.js" },
+    { name: "MySQL" },
+    { name: "PostgreSQL" },
+    { name: "Data Structures & Algorithms" },
+    { name: "Operating Systems Basic" },
     { name: "Computer Networks Basic" },
+    { name: "Git & GitHub" },
   ],
 
   projects: [
