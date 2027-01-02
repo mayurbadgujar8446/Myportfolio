@@ -1190,16 +1190,17 @@ function Projects({ currentToken }) {
   const [activeVideo, setActiveVideo] = useState(null);
   const { handlePointerDown, getItemState, resetAll, hasMoved } = useDraggableGroup(20);
   const videoDrag = useDraggableSingle();
+  const resetVideoOffset = videoDrag.resetOffset;
 
   useEffect(() => {
-    videoDrag.resetOffset();
+    resetVideoOffset();
     if (!activeVideo) return;
     const onKey = (e) => {
       if (e.key === "Escape") setActiveVideo(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeVideo, videoDrag.resetOffset]);
+  }, [activeVideo, resetVideoOffset]);
 
   const projectRows = chunkRows(DATA.projects, PROJECT_ROW_PATTERN);
 
