@@ -1,5 +1,44 @@
 import { useState, useEffect, useRef } from "react";
 import PortfolioChat from "./PortfolioChat";
+import { useDraggableGroup, useDraggableSingle } from "./useDraggable";
+import { ProjectWindowShell } from "./ProjectShapes";
+
+const PROJECT_ROW_PATTERN = [2, 3, 2];
+
+function chunkRows(items, pattern) {
+  const rows = [];
+  let cursor = 0;
+  for (const size of pattern) {
+    if (cursor >= items.length) break;
+    rows.push(items.slice(cursor, cursor + size));
+    cursor += size;
+  }
+  while (cursor < items.length) {
+    rows.push(items.slice(cursor, cursor + 3));
+    cursor += 3;
+  }
+  return rows;
+}
+
+function DragGrip() {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      fill="currentColor"
+      aria-hidden="true"
+      style={{ opacity: 0.65, flexShrink: 0 }}
+    >
+      <circle cx="3" cy="2.5" r="1.1" />
+      <circle cx="9" cy="2.5" r="1.1" />
+      <circle cx="3" cy="6" r="1.1" />
+      <circle cx="9" cy="6" r="1.1" />
+      <circle cx="3" cy="9.5" r="1.1" />
+      <circle cx="9" cy="9.5" r="1.1" />
+    </svg>
+  );
+}
 
 // ─── MAYUR'S COMPLETE PORTFOLIO DATA ───
 const DATA = {
@@ -39,7 +78,16 @@ In addition to my AI and data science background, I am proficient in web develop
 
   projects: [
     {
+      title: "NeuroScan AI — Brain Tumor Detection",
+      shape: "brain",
+      description: "A Flask web application classifying brain MRI scans into 4 categories (Glioma, Meningioma, No Tumor, and Pituitary) with VGG16 deep learning inference, Grad-CAM activation heatmaps, confidence calibration, and downloadable clinical PDF reports.",
+      tags: ["Python", "Flask", "VGG16", "Grad-CAM", "NumPy", "ReportLab"],
+      github: "https://github.com/mayurbadgujar8446/Brain-Tumor-Detection",
+      video: "/videos/NeuroScan-AI.mp4",
+    },
+    {
       title: "Blox Fruit Trade",
+      shape: "tiger-fruit",
       description: "A Next.js and TypeScript web platform for Blox Fruits item values, WFL trade calculations, live Normal and Mirage stock tracking, community trade listings with Better Auth and PostgreSQL, and an admin console.",
       tags: ["Next.js", "TypeScript", "React", "PostgreSQL", "Better Auth", "Tailwind CSS"],
       github: "https://github.com/mayurbadgujar8446/blox-fruit_trade",
@@ -47,6 +95,7 @@ In addition to my AI and data science background, I am proficient in web develop
     },
     {
       title: "Clear Air Window",
+      shape: "cloud",
       description: "A web app that helps cricket players in India find cleaner nearby grounds using live OpenAQ v3 PM2.5/PM10 readings, Open-Meteo weather and visibility, CAMS regional air quality, and 7-day historical practice windows on an interactive map.",
       tags: ["Python", "React", "Leaflet", "OpenAQ", "AWS", "Vercel"],
       github: "https://github.com/mayurbadgujar8446/clear-air-window",
@@ -54,6 +103,7 @@ In addition to my AI and data science background, I am proficient in web develop
     },
     {
       title: "Smart Canteen Management System",
+      shape: "counter",
       description: "A web-based canteen management platform with OTP-based authentication, digital wallet functionality, order management, reward points, email bill generation, and an admin dashboard.",
       tags: ["Python", "Flask", "MySQL", "HTML", "CSS", "JavaScript"],
       github: "https://github.com/mayurbadgujar8446/SmartCanteenManagementSystem",
@@ -61,6 +111,7 @@ In addition to my AI and data science background, I am proficient in web develop
     },
     {
       title: "Multilingual Bot Assistant",
+      shape: "earth",
       description: "An AI-powered multilingual chatbot using NLP and semantic search to provide intelligent responses across multiple languages through an interactive chat interface.",
       tags: ["Python", "Flask", "PyTorch", "NLP", "Sentence Transformers"],
       github: "https://github.com/mayurbadgujar8446/Multilingual-Bot-Assistant",
@@ -68,6 +119,7 @@ In addition to my AI and data science background, I am proficient in web develop
     },
     {
       title: "Task Management System",
+      shape: "list",
       description: "A web-based task management application enabling users to create, organize, update, and monitor tasks efficiently through a responsive interface.",
       tags: ["Python", "Flask", "SQLite", "Bootstrap", "JavaScript"],
       github: "https://github.com/mayurbadgujar8446/Task-Magament-System",
@@ -75,6 +127,7 @@ In addition to my AI and data science background, I am proficient in web develop
     },
     {
       title: "Smart Task Scheduler",
+      shape: "list",
       description: "An intelligent scheduling application using Greedy and Dynamic Programming algorithms to optimize task selection, maximize productivity, and manage work schedules.",
       tags: ["Python", "Flask", "Algorithms", "JavaScript"],
       github: "https://github.com/mayurbadgujar8446/TaskScheduler",
@@ -93,7 +146,7 @@ In addition to my AI and data science background, I am proficient in web develop
       role: "Web Developer",
       company: "Personal Projects",
       period: "2025 – Present",
-      desc: "Built 6+ production-ready applications combining AI, web development, and database management with Python, Flask, Next.js, and SQL databases.",
+      desc: "Built 7+ production-ready applications combining AI, web development, and database management with Python, Flask, Next.js, and SQL databases.",
     },
     {
       role: "Competitive Programmer",
@@ -104,7 +157,7 @@ In addition to my AI and data science background, I am proficient in web develop
   ],
 
   stats: [
-    { num: "6+", label: "Projects built" },
+    { num: "7+", label: "Projects built" },
     { num: "1500+", label: "Problems solved" },
     { num: "3rd year", label: "AI & Data Science student" },
   ],
@@ -135,18 +188,18 @@ const themes = {
     fontMono,
   },
   light: {
-    bg: "#f8fafb",
-    surface: "#eef2f4",
-    surfaceTint: "rgba(238,242,244,0.62)",
-    card: "#ffffff",
-    border: "rgba(0,0,0,0.12)",
-    accent: "#0f766e",
-    accentAlt: "#14b8a6",
-    particleRgb: "13,148,136",
+    bg: "#f6f0e4",
+    surface: "#ebe2d2",
+    surfaceTint: "rgba(232,222,204,0.52)",
+    card: "#fdfaf3",
+    border: "rgba(104,82,54,0.18)",
+    accent: "#0d6b61",
+    accentAlt: "#b68846",
+    particleRgb: "148,112,56",
     isDark: false,
-    onAccent: "#ffffff",
-    text: "#14202b",
-    muted: "#55636f",
+    onAccent: "#fbf7ef",
+    text: "#1f1913",
+    muted: "#65594b",
     fontSans,
     fontMono,
   },
@@ -164,6 +217,18 @@ const applyTheme = (t) => {
   root.style.setProperty("--on-accent", t.onAccent);
   root.style.setProperty("--text", t.text);
   root.style.setProperty("--muted", t.muted);
+  root.style.setProperty(
+    "--pf-shadow-window",
+    t.isDark ? "rgba(0, 0, 0, 0.14)" : "rgba(72, 52, 28, 0.11)"
+  );
+  root.style.setProperty(
+    "--pf-shadow-hover",
+    t.isDark ? "rgba(0, 0, 0, 0.22)" : "rgba(72, 52, 28, 0.16)"
+  );
+  root.style.setProperty(
+    "--pf-shadow-drag",
+    t.isDark ? "rgba(0, 0, 0, 0.36)" : "rgba(72, 52, 28, 0.24)"
+  );
 };
 
 // ── Stylesheet injection (runs once) ──
@@ -173,8 +238,8 @@ const injectKeyframes = () => {
   style.id = "pf-keyframes";
   style.textContent = `
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body { background: var(--bg); color: var(--text); font-family: ${fontSans}; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body { background: var(--bg); color: var(--text); font-family: ${fontSans}; overflow-x: clip; }
 
     @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
     @keyframes blink  { 0%,100% { opacity:1; } 50% { opacity:0; } }
@@ -241,14 +306,19 @@ const injectKeyframes = () => {
       background: var(--border);
       padding: 1.5px;
       clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
-      transition: background 0.25s ease, transform 0.25s ease;
+      filter: drop-shadow(0 8px 18px var(--pf-shadow-window, rgba(0, 0, 0, 0.12)));
+      transition: background 0.25s ease, filter 0.25s ease;
     }
     .pf-window-frame:hover {
       background: var(--accent);
-      transform: translateY(-3px);
+      filter: drop-shadow(0 12px 24px var(--pf-shadow-hover, rgba(0, 0, 0, 0.18)));
     }
-    .pf-window-frame-static:hover {
-      transform: none;
+    .pf-window-frame.pf-is-moved {
+      filter: drop-shadow(0 14px 28px var(--pf-shadow-hover, rgba(0, 0, 0, 0.24)));
+    }
+    .pf-window-frame.pf-is-dragging {
+      background: var(--accent);
+      filter: drop-shadow(0 20px 36px var(--pf-shadow-drag, rgba(0, 0, 0, 0.34)));
     }
     .pf-window-body {
       background: var(--card);
@@ -258,9 +328,9 @@ const injectKeyframes = () => {
       flex-direction: column;
     }
     .pf-window-bar {
-      background: var(--surface);
+      background: linear-gradient(90deg, var(--surface) 0%, var(--card) 100%);
       border-bottom: 1px solid var(--border);
-      padding: 10px 20px 10px 16px;
+      padding: 11px 20px 11px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -270,26 +340,201 @@ const injectKeyframes = () => {
       letter-spacing: 0.04em;
       color: var(--muted);
     }
+    .pf-drag-handle {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .pf-drag-handle.pf-is-dragging {
+      cursor: grabbing;
+    }
 
     .pf-skill-frame {
       background: var(--border);
       padding: 1.5px;
       clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
-      transition: background 0.2s ease, transform 0.2s ease;
+      filter: drop-shadow(0 6px 14px var(--pf-shadow-window, rgba(0, 0, 0, 0.1)));
+      transition: background 0.2s ease, filter 0.2s ease;
     }
     .pf-skill-frame:hover {
       background: var(--accent);
-      transform: translateY(-2px);
+      filter: drop-shadow(0 10px 20px var(--pf-shadow-hover, rgba(0, 0, 0, 0.16)));
+    }
+    .pf-skill-frame.pf-is-dragging {
+      background: var(--accent);
+      filter: drop-shadow(0 16px 28px var(--pf-shadow-drag, rgba(0, 0, 0, 0.28)));
     }
     .pf-skill-body {
       background: var(--card);
       clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
-      padding: 16px 20px;
+      padding: 18px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       height: 100%;
+    }
+
+    .pf-skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+      gap: 24px;
+    }
+    .pf-skill-grip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      touch-action: none;
+      padding: 6px;
+      margin: -6px;
+    }
+    @media (hover: none), (pointer: coarse) {
+      .pf-skill-frame.pf-drag-handle {
+        touch-action: pan-y;
+        cursor: default;
+      }
+      .pf-skill-grip {
+        cursor: grab;
+      }
+    }
+    .pf-project-diamond {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+    }
+    .pf-project-row {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+    .pf-project-slot {
+      width: clamp(310px, 29vw, 396px);
+      max-width: 100%;
+      height: 500px;
+      min-height: 500px;
+      display: flex;
+    }
+    .pf-3d-wrap {
+      perspective: 1000px;
+      filter: drop-shadow(0 12px 22px var(--pf-shadow-window, rgba(0, 0, 0, 0.18)));
+      transition: filter 0.25s ease;
+    }
+    .pf-3d-wrap.pf-is-moved {
+      filter: drop-shadow(0 18px 30px var(--pf-shadow-hover, rgba(0, 0, 0, 0.28)));
+    }
+    .pf-3d-wrap.pf-is-dragging {
+      filter: drop-shadow(0 26px 42px var(--pf-shadow-drag, rgba(0, 0, 0, 0.38)));
+    }
+    .pf-3d-surface {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pf-3d-wrap:hover .pf-3d-surface {
+      transform: rotateX(3deg) rotateY(-2.5deg) translateY(-5px);
+    }
+    .pf-3d-wrap.pf-is-dragging .pf-3d-surface {
+      transform: rotateX(4deg) scale(1.02);
+    }
+    .pf-3d-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .pf-3d-front-stroke {
+      transition: stroke 0.25s ease;
+    }
+    .pf-3d-wrap:hover .pf-3d-front-stroke {
+      stroke: var(--accent);
+    }
+    .pf-3d-content {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 78px 54px 72px 48px;
+    }
+    .pf-3d-content .tag {
+      padding: 2px 7px;
+      font-size: 10.5px;
+    }
+    .pf-3d-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 10px;
+      margin: 0 6px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: ${fontMono};
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .pf-3d-content[data-inset] .pf-3d-bar {
+      padding: 4px 8px;
+      margin: 0 0 6px;
+      font-size: 9.5px;
+      white-space: nowrap;
+    }
+    .pf-3d-content[data-inset] .pf-3d-title {
+      font-size: 14.2px !important;
+      line-height: 1.22 !important;
+      margin-bottom: 4px !important;
+      letter-spacing: -0.01em;
+    }
+    .pf-3d-content[data-inset] .pf-3d-desc {
+      font-size: 11.2px !important;
+      line-height: 1.36 !important;
+      margin-bottom: 6px !important;
+    }
+    .pf-3d-content[data-inset] .pf-3d-tags {
+      gap: 4px !important;
+      margin-bottom: 6px !important;
+    }
+    .pf-3d-content[data-inset] .tag {
+      padding: 1.5px 6px;
+      font-size: 9.5px;
+    }
+    .pf-3d-content[data-inset] .pf-3d-footer {
+      padding-top: 5px !important;
+      font-size: 11.5px !important;
+    }
+    .pf-3d-content[data-inset] .pf-3d-footer :is(a, button, span) {
+      font-size: 11.5px !important;
+    }
+    @media (max-width: 1080px) {
+      .pf-project-row { gap: 24px; }
+      .pf-project-slot { width: calc(50% - 12px); min-width: 320px; height: 500px; min-height: 500px; }
+    }
+    @media (max-width: 900px) {
+      #about > div { grid-template-columns: 1fr !important; gap: 40px !important; }
+    }
+    .pf-reset-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--accent);
+      font-family: ${fontMono};
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .pf-reset-btn:hover {
+      border-color: var(--accent);
     }
 
     .tag {
@@ -320,24 +565,29 @@ const injectKeyframes = () => {
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .fade-up, .type-cursor, .pf-window-frame, .pf-skill-frame { animation: none; transition: none; }
-      .pf-window-frame:hover, .pf-skill-frame:hover { transform: none; }
+      .fade-up, .type-cursor, .pf-window-frame, .pf-skill-frame, .pf-3d-surface { animation: none; transition: none; }
+      .pf-3d-wrap:hover .pf-3d-surface, .pf-3d-wrap.pf-is-dragging .pf-3d-surface { transform: none; }
     }
 
     /* ──── MOBILE ──── */
     @media (max-width: 768px) {
       nav { padding: 0 4vw !important; }
+      .nav-desktop { gap: 10px !important; }
       .nav-desktop .nav-link { display: none; }
       .nav-mobile-toggle { display: inline-flex; align-items: center; justify-content: center; }
       .mobile-nav-menu { display: flex; }
 
-      h1 { font-size: clamp(32px, 9vw, 48px) !important; line-height: 1.15 !important; }
+      h1 { font-size: clamp(30px, 8.5vw, 48px) !important; line-height: 1.15 !important; }
 
       section { padding: 64px 5vw !important; }
+      #hero { padding: 88px 5vw 48px !important; }
 
       #about > div { grid-template-columns: 1fr !important; gap: 40px !important; }
-      #skills > div > div { grid-template-columns: 1fr !important; gap: 16px !important; }
-      #projects > div > div { grid-template-columns: 1fr !important; gap: 16px !important; }
+      .pf-skills-grid { grid-template-columns: 1fr !important; gap: 18px !important; }
+      .pf-project-diamond, .pf-project-row { gap: 22px !important; }
+      .pf-project-slot { width: min(396px, 100%) !important; min-width: 0 !important; height: 495px !important; min-height: 495px !important; }
+      .pf-3d-content:not([data-inset]) { padding: 72px 46px 68px 42px !important; }
+      .pf-exp-row { gap: 16px !important; }
 
       .card { padding: 20px !important; }
       .pf-window-inner { padding: 18px 16px !important; }
@@ -363,6 +613,13 @@ const injectKeyframes = () => {
     @media (max-width: 480px) {
       nav { height: 56px !important; }
       section { padding: 48px 5vw !important; }
+      #hero { padding: 76px 5vw 40px !important; }
+      .pf-window-bar { padding: 10px 14px !important; flex-wrap: wrap; }
+      .pf-3d-content:not([data-inset]) { padding: 68px 40px 64px 36px !important; }
+      .pf-3d-content[data-inset] .pf-3d-bar { font-size: 9px !important; padding: 3px 7px !important; gap: 6px !important; }
+      .pf-3d-content[data-inset] .pf-3d-title { font-size: 14px !important; }
+      .pf-3d-content[data-inset] .pf-3d-desc { font-size: 10.8px !important; line-height: 1.35 !important; }
+      .pf-exp-row { gap: 12px !important; }
       .btn-primary, .btn-outline { padding: 9px 18px; font-size: 14px; }
       .tag { padding: 2px 8px; font-size: 11px; }
     }
@@ -750,26 +1007,26 @@ function Hero({ currentToken }) {
     <section
       id="hero"
       style={{
-        minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center",
-        padding:"0 5vw",
+        minHeight:"100dvh", display:"flex", alignItems:"center", justifyContent:"center",
+        padding:"88px 5vw 48px",
       }}
       aria-label="Hero section"
     >
-      <div style={{ maxWidth:750, textAlign:"center" }}>
+      <div style={{ maxWidth:750, width:"100%", textAlign:"center" }}>
         <p className="fade-up" style={{ marginBottom:16, color:token.muted, fontSize:16 }}>
           Hi, I'm
         </p>
 
         <h1
           className="fade-up"
-          style={{ fontSize:"clamp(44px, 8vw, 84px)", fontWeight:700, marginBottom:16, lineHeight:1.05 }}
+          style={{ fontSize:"clamp(38px, 8vw, 84px)", fontWeight:700, marginBottom:16, lineHeight:1.05 }}
           aria-label={DATA.name}
         >
           {DATA.name}
         </h1>
 
         <h2
-          style={{ fontSize:24, fontWeight:400, color:token.accent, marginBottom:24, minHeight:36 }}
+          style={{ fontSize:"clamp(18px, 3vw, 24px)", fontWeight:400, color:token.accent, marginBottom:24, minHeight:36 }}
         >
           <span className="sr-only">{ROTATING_WORDS.join(", ")}</span>
           <span aria-hidden="true">
@@ -836,7 +1093,7 @@ function About({ currentToken }) {
         </div>
 
         <div style={{ display:"flex", justifyContent:"center" }}>
-          <div className="pf-window-frame pf-window-frame-static" style={{ width:284, height:284 }}>
+          <div className="pf-window-frame pf-window-frame-static" style={{ width:"min(284px, 78vw)", aspectRatio:"1 / 1" }}>
             <div className="pf-window-body" style={{ overflow:"hidden" }}>
               <img
                 src={DATA.profileImage}
@@ -854,38 +1111,66 @@ function About({ currentToken }) {
 // ── Skills ──
 function Skills({ currentToken }) {
   const token = currentToken;
+  const { handlePointerDown, getItemState, resetAll, hasMoved } = useDraggableGroup(20);
+
   return (
     <section id="skills" style={{ padding:"100px 5vw", background:token.surfaceTint }}>
-      <div style={{ maxWidth:1100, margin:"0 auto" }}>
-        <h2 style={sectionTitle}>Skills</h2>
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(230px,1fr))", gap:16 }}>
-          {DATA.skills.map((sk, idx) => (
-            <div key={sk.name} className="pf-skill-frame">
-              <div className="pf-skill-body">
-                <div style={{ display:"flex", alignItems:"center", gap:12, minWidth:0 }}>
-                  <span
-                    style={{
-                      width:3,
-                      height:20,
-                      borderRadius:2,
-                      background:token.accent,
-                      flexShrink:0,
-                    }}
-                    aria-hidden="true"
-                  />
-                  <span style={{ fontWeight:600, fontSize:15 }}>{sk.name}</span>
+      <div style={{ maxWidth:1140, margin:"0 auto" }}>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:16, marginBottom:40 }}>
+          <h2 style={{ ...sectionTitle, marginBottom:0 }}>Skills</h2>
+          <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+            <span style={{ fontFamily:token.fontMono, fontSize:11, color:token.muted, letterSpacing:"0.06em" }}>
+              DRAG TILES ANYWHERE
+            </span>
+            {hasMoved && (
+              <button type="button" className="pf-reset-btn" onClick={resetAll}>
+                Reset layout
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="pf-skills-grid">
+          {DATA.skills.map((sk, idx) => {
+            const drag = getItemState(sk.name);
+            return (
+              <div
+                key={sk.name}
+                onPointerDown={(e) => handlePointerDown(sk.name, e, { touchHandleSelector: "[data-drag-grip='true']" })}
+                className={`pf-skill-frame pf-drag-handle${drag.isDragging ? " pf-is-dragging" : ""}`}
+                style={drag.style}
+                title="Drag to move anywhere"
+              >
+                <div className="pf-skill-body">
+                  <div style={{ display:"flex", alignItems:"center", gap:12, minWidth:0 }}>
+                    <span
+                      style={{
+                        width:3,
+                        height:20,
+                        borderRadius:2,
+                        background:token.accent,
+                        flexShrink:0,
+                      }}
+                      aria-hidden="true"
+                    />
+                    <span style={{ fontWeight:600, fontSize:15 }}>{sk.name}</span>
+                  </div>
+                  <div
+                    data-drag-grip="true"
+                    className="pf-skill-grip"
+                    style={{ color:token.muted, flexShrink:0 }}
+                  >
+                    <span style={{
+                      fontFamily:token.fontMono,
+                      fontSize:11,
+                    }}>
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <DragGrip />
+                  </div>
                 </div>
-                <span style={{
-                  fontFamily:token.fontMono,
-                  fontSize:11,
-                  color:token.muted,
-                  flexShrink:0,
-                }}>
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
@@ -903,92 +1188,124 @@ function getEmbedVideoUrl(url) {
 function Projects({ currentToken }) {
   const token = currentToken;
   const [activeVideo, setActiveVideo] = useState(null);
+  const { handlePointerDown, getItemState, resetAll, hasMoved } = useDraggableGroup(20);
+  const videoDrag = useDraggableSingle();
 
   useEffect(() => {
+    videoDrag.resetOffset();
     if (!activeVideo) return;
     const onKey = (e) => {
       if (e.key === "Escape") setActiveVideo(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeVideo]);
+  }, [activeVideo, videoDrag.resetOffset]);
+
+  const projectRows = chunkRows(DATA.projects, PROJECT_ROW_PATTERN);
 
   return (
     <section id="projects" style={{ padding:"100px 5vw" }}>
-      <div style={{ maxWidth:1100, margin:"0 auto" }}>
-        <h2 style={sectionTitle}>Projects</h2>
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(320px,1fr))", gap:28 }}>
-          {DATA.projects.map((p, idx) => {
-            const hasVideo = Boolean(p.video && p.video.trim());
-            return (
-              <div key={p.title} className="pf-window-frame">
-                <div className="pf-window-body">
-                  <div className="pf-window-bar">
-                    <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-                      <span
-                        style={{
-                          width:8,
-                          height:8,
-                          borderRadius:"50%",
-                          background:token.accent,
-                          display:"inline-block",
-                        }}
-                        aria-hidden="true"
-                      />
-                      <span>PROJECT // {String(idx + 1).padStart(2, "0")}</span>
-                    </div>
-                    <span style={{ color: hasVideo ? token.accent : token.muted }}>
-                      {hasVideo ? "DEMO READY" : "REPO"}
-                    </span>
-                  </div>
+      <div style={{ maxWidth:1320, margin:"0 auto" }}>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:16, marginBottom:40 }}>
+          <h2 style={{ ...sectionTitle, marginBottom:0 }}>Projects</h2>
+          <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+            <span style={{ fontFamily:token.fontMono, fontSize:11, color:token.muted, letterSpacing:"0.06em" }}>
+              DRAG WINDOWS ANYWHERE
+            </span>
+            {hasMoved && (
+              <button type="button" className="pf-reset-btn" onClick={resetAll}>
+                Reset layout
+              </button>
+            )}
+          </div>
+        </div>
 
-                  <div className="pf-window-inner" style={{ padding:"24px 26px 26px", display:"flex", flexDirection:"column", flex:1 }}>
-                    <h3 style={{ fontSize:20, fontWeight:700, marginBottom:10 }}>{p.title}</h3>
-                    <p style={{ color:token.muted, fontSize:14, lineHeight:1.7, marginBottom:20 }}>{p.description}</p>
-
-                    <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:24 }}>
-                      {p.tags.map(t => <span key={t} className="tag">{t}</span>)}
-                    </div>
-
-                    <div style={{ display:"flex", gap:20, marginTop:"auto", paddingTop:14, borderTop:`1px solid ${token.border}`, alignItems:"center" }}>
-                      <a
-                        href={p.github}
-                        target="_blank"
-                        rel="noreferrer"
-                        style={{ color:token.text, fontSize:14, fontWeight:500, textDecoration:"underline", textUnderlineOffset:4 }}
+        <div className="pf-project-diamond">
+          {projectRows.map((row, rowIdx) => (
+            <div key={`project-row-${rowIdx}`} className="pf-project-row">
+              {row.map((p) => {
+                const idx = DATA.projects.indexOf(p);
+                const hasVideo = Boolean(p.video && p.video.trim());
+                const drag = getItemState(p.title);
+                return (
+                  <div key={p.title} className="pf-project-slot" style={drag.style}>
+                    <ProjectWindowShell
+                      shapeKey={p.shape}
+                      token={token}
+                      isDragging={drag.isDragging}
+                      isMoved={drag.isMoved}
+                    >
+                      <div
+                        onPointerDown={(e) => handlePointerDown(p.title, e)}
+                        className={`pf-3d-bar pf-drag-handle${drag.isDragging ? " pf-is-dragging" : ""}`}
+                        title="Drag window anywhere"
                       >
-                        GitHub
-                      </a>
-                      {hasVideo ? (
-                        <button
-                          type="button"
-                          onClick={() => setActiveVideo({ title: p.title, url: p.video })}
-                          style={{
-                            background:"transparent",
-                            border:"none",
-                            padding:0,
-                            color:token.accent,
-                            fontSize:14,
-                            fontWeight:600,
-                            fontFamily:"inherit",
-                            cursor:"pointer",
-                            textDecoration:"underline",
-                            textUnderlineOffset:4,
-                          }}
-                        >
-                          Watch video
-                        </button>
-                      ) : (
-                        <span style={{ color:token.muted, fontSize:14 }}>
-                          Video coming soon
-                        </span>
-                      )}
-                    </div>
+                        <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
+                          <DragGrip />
+                          <span
+                            style={{
+                              width:8,
+                              height:8,
+                              borderRadius:"50%",
+                              background:token.accent,
+                              display:"inline-block",
+                              flexShrink:0,
+                            }}
+                            aria-hidden="true"
+                          />
+                          <span>PROJECT {idx + 1}</span>
+                        </div>
+                      </div>
+
+                      <div style={{ display:"flex", flexDirection:"column", flex:1, minHeight:0 }}>
+                        <h3 className="pf-3d-title" style={{ fontSize:15.5, lineHeight:1.24, fontWeight:700, marginBottom:6 }}>{p.title}</h3>
+                        <p className="pf-3d-desc" style={{ color:token.isDark ? "#b8c4cf" : "#4a3f34", fontSize:12, lineHeight:1.45, marginBottom:9 }}>{p.description}</p>
+
+                        <div className="pf-3d-tags" style={{ display:"flex", flexWrap:"wrap", gap:5, marginBottom:9 }}>
+                          {p.tags.map(t => <span key={t} className="tag">{t}</span>)}
+                        </div>
+
+                        <div className="pf-3d-footer" style={{ display:"flex", gap:16, marginTop:"auto", paddingTop:7, borderTop:`1px solid ${token.border}`, alignItems:"center", fontSize:12 }}>
+                          <a
+                            href={p.github}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ color:token.text, fontSize:14, fontWeight:500, textDecoration:"underline", textUnderlineOffset:4 }}
+                          >
+                            GitHub
+                          </a>
+                          {hasVideo ? (
+                            <button
+                              type="button"
+                              onClick={() => setActiveVideo({ title: p.title, url: p.video })}
+                              style={{
+                                background:"transparent",
+                                border:"none",
+                                padding:0,
+                                color:token.accent,
+                                fontSize:14,
+                                fontWeight:600,
+                                fontFamily:"inherit",
+                                cursor:"pointer",
+                                textDecoration:"underline",
+                                textUnderlineOffset:4,
+                              }}
+                            >
+                              Watch video
+                            </button>
+                          ) : (
+                            <span style={{ color:token.muted, fontSize:14 }}>
+                              Video coming soon
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </ProjectWindowShell>
                   </div>
-                </div>
-              </div>
-            );
-          })}
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
 
@@ -1010,16 +1327,24 @@ function Projects({ currentToken }) {
           }}
         >
           <div
-            className="pf-window-frame pf-window-frame-static"
+            className={`pf-window-frame${videoDrag.isDragging ? " pf-is-dragging" : ""}`}
             onClick={e => e.stopPropagation()}
             style={{
               width:"min(820px, 100%)",
               background:token.accent,
+              transform:`translate3d(${videoDrag.offset.x}px, ${videoDrag.offset.y}px, 0)`,
+              transition: videoDrag.isDragging ? "none" : "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)",
             }}
           >
             <div className="pf-window-body">
-              <div className="pf-window-bar" style={{ padding:"12px 22px 12px 18px" }}>
+              <div
+                onPointerDown={videoDrag.handlePointerDown}
+                className={`pf-window-bar pf-drag-handle${videoDrag.isDragging ? " pf-is-dragging" : ""}`}
+                style={{ padding:"12px 22px 12px 18px" }}
+                title="Drag window anywhere"
+              >
                 <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+                  <DragGrip />
                   <span
                     style={{
                       width:8,
@@ -1080,38 +1405,65 @@ function Projects({ currentToken }) {
 // ── Experience ──
 function Experience({ currentToken }) {
   const token = currentToken;
+  const { handlePointerDown, getItemState, resetAll, hasMoved } = useDraggableGroup(20);
+
   return (
     <section id="experience" style={{ padding:"100px 5vw", background:token.surfaceTint }}>
       <div style={{ maxWidth:800, margin:"0 auto" }}>
-        <h2 style={sectionTitle}>Experience</h2>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:16, marginBottom:40 }}>
+          <h2 style={{ ...sectionTitle, marginBottom:0 }}>Experience</h2>
+          <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+            <span style={{ fontFamily:token.fontMono, fontSize:11, color:token.muted, letterSpacing:"0.06em" }}>
+              DRAG WINDOWS ANYWHERE
+            </span>
+            {hasMoved && (
+              <button type="button" className="pf-reset-btn" onClick={resetAll}>
+                Reset layout
+              </button>
+            )}
+          </div>
+        </div>
         <div style={{ position:"relative" }}>
           <div style={{
             position:"absolute", left:6, top:0, bottom:0, width:2,
             background:token.border,
           }} />
 
-          {DATA.experience.map(exp => (
-            <div key={exp.role} style={{ display:"flex", gap:28, marginBottom:36 }}>
-              <div style={{ paddingTop:22, flexShrink:0 }}>
-                <div style={{
-                  width:14, height:14, borderRadius:"50%",
-                  background:token.accent, border:`3px solid ${token.surface}`,
-                }} />
-              </div>
-              <div className="pf-window-frame" style={{ flex:1 }}>
-                <div className="pf-window-body">
-                  <div className="pf-window-bar">
-                    <span style={{ color:token.accent }}>{exp.company}</span>
-                    <span>{exp.period}</span>
-                  </div>
-                  <div className="pf-window-inner" style={{ padding:"18px 24px 22px" }}>
-                    <h3 style={{ fontWeight:700, fontSize:17, marginBottom:8 }}>{exp.role}</h3>
-                    <p style={{ color:token.muted, fontSize:14, lineHeight:1.7 }}>{exp.desc}</p>
+          {DATA.experience.map(exp => {
+            const drag = getItemState(exp.role);
+            return (
+              <div key={exp.role} className="pf-exp-row" style={{ display:"flex", gap:28, marginBottom:36, position:"relative", zIndex: drag.zIndex }}>
+                <div style={{ paddingTop:22, flexShrink:0 }}>
+                  <div style={{
+                    width:14, height:14, borderRadius:"50%",
+                    background:token.accent, border:`3px solid ${token.surface}`,
+                  }} />
+                </div>
+                <div
+                  className={`pf-window-frame${drag.isDragging ? " pf-is-dragging" : ""}${drag.isMoved ? " pf-is-moved" : ""}`}
+                  style={{ ...drag.style, flex:1, minWidth:0 }}
+                >
+                  <div className="pf-window-body">
+                    <div
+                      onPointerDown={(e) => handlePointerDown(exp.role, e)}
+                      className={`pf-window-bar pf-drag-handle${drag.isDragging ? " pf-is-dragging" : ""}`}
+                      title="Drag window anywhere"
+                    >
+                      <span style={{ display:"inline-flex", alignItems:"center", gap:8, color:token.accent }}>
+                        <DragGrip />
+                        {exp.company}
+                      </span>
+                      <span>{exp.period}</span>
+                    </div>
+                    <div className="pf-window-inner" style={{ padding:"18px 24px 22px" }}>
+                      <h3 style={{ fontWeight:700, fontSize:17, marginBottom:8 }}>{exp.role}</h3>
+                      <p style={{ color:token.muted, fontSize:14, lineHeight:1.7 }}>{exp.desc}</p>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
@@ -1187,6 +1539,8 @@ function Contact({ currentToken }) {
     }
   };
 
+  const contactDrag = useDraggableSingle();
+
   const errorBox = {
     border: "1px solid #ef4444",
     borderRadius: 6,
@@ -1195,6 +1549,13 @@ function Contact({ currentToken }) {
     color: "#ef4444",
     fontSize: 13,
     fontWeight: 500,
+  };
+
+  const contactStyle = {
+    transform: `translate3d(${contactDrag.offset.x}px, ${contactDrag.offset.y}px, 0)`,
+    position: "relative",
+    zIndex: contactDrag.isDragging ? 30 : 10,
+    transition: contactDrag.isDragging ? "none" : "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)",
   };
 
   return (
@@ -1212,7 +1573,7 @@ function Contact({ currentToken }) {
         {sent ? (
           <div
             role="status"
-            className="pf-window-frame pf-window-frame-static"
+            className="pf-window-frame"
             style={{ background: token.accent }}
           >
             <div className="pf-window-body" style={{ padding:32, color:token.accent, fontSize:18, fontWeight:600 }}>
@@ -1220,11 +1581,33 @@ function Contact({ currentToken }) {
             </div>
           </div>
         ) : (
-          <div className="pf-window-frame pf-window-frame-static">
+          <div
+            className={`pf-window-frame${contactDrag.isDragging ? " pf-is-dragging" : ""}${contactDrag.isMoved ? " pf-is-moved" : ""}`}
+            style={contactStyle}
+          >
             <div className="pf-window-body">
-              <div className="pf-window-bar">
-                <span>MESSAGE // DIRECT</span>
-                <span style={{ color:token.accent }}>OPEN</span>
+              <div
+                onPointerDown={contactDrag.handlePointerDown}
+                className={`pf-window-bar pf-drag-handle${contactDrag.isDragging ? " pf-is-dragging" : ""}`}
+                title="Drag window anywhere"
+              >
+                <span style={{ display:"inline-flex", alignItems:"center", gap:8 }}>
+                  <DragGrip />
+                  MESSAGE // DIRECT
+                </span>
+                <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+                  {contactDrag.isMoved && (
+                    <button
+                      type="button"
+                      className="pf-reset-btn"
+                      style={{ padding:"2px 8px", fontSize:10 }}
+                      onClick={contactDrag.resetOffset}
+                    >
+                      Reset
+                    </button>
+                  )}
+                  <span style={{ color:token.accent }}>OPEN</span>
+                </div>
               </div>
               <form
                 onSubmit={handleSubmit}
@@ -1442,8 +1825,12 @@ export default function Portfolio() {
 
   const toggleTheme = () => setTheme(prev => (prev === "dark" ? "light" : "dark"));
 
+  const pageBg = currentToken.isDark
+    ? currentToken.bg
+    : "radial-gradient(circle at 18% 12%, #fcf8ef 0%, #f6f0e4 52%, #efe5d3 100%)";
+
   return (
-    <div style={{ position:"relative", minHeight:"100vh", background:currentToken.bg, color:currentToken.text, fontFamily:currentToken.fontSans }}>
+    <div style={{ position:"relative", minHeight:"100dvh", overflowX:"clip", background:pageBg, color:currentToken.text, fontFamily:currentToken.fontSans }}>
       <NeuralBackground currentToken={currentToken} />
       <div style={{ position:"relative", zIndex:1 }}>
         <Nav theme={theme} toggleTheme={toggleTheme} currentToken={currentToken} />

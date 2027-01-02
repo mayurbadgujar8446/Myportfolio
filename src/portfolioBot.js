@@ -26,7 +26,7 @@ const EXTRA_PROFILE = {
   ],
   technicalStack: {
     languages: ["Python", "Java", "C", "JavaScript", "TypeScript", "SQL"],
-    dataScienceAi: ["NumPy", "Pandas", "Data Analysis", "Machine Learning Fundamentals", "PyTorch", "NLP", "Sentence Transformers"],
+    dataScienceAi: ["NumPy", "Pandas", "Data Analysis", "Machine Learning Fundamentals", "PyTorch", "TensorFlow", "VGG16", "Grad-CAM", "NLP", "Sentence Transformers"],
     web: ["HTML5", "CSS3", "Flask", "Node.js", "Express.js", "RESTful APIs", "Bootstrap", "React", "Next.js", "Tailwind CSS"],
     databases: ["MySQL", "SQLite", "PostgreSQL"],
     coreCs: ["Data Structures and Algorithms (DSA)", "Object-Oriented Programming (OOP)", "Operating Systems", "Computer Networks"],
@@ -107,7 +107,8 @@ const KNOWN_SKILL_TOKENS = new Set([
   "better", "auth", "leaflet", "rest", "api", "apis", "restful", "dsa", "algorithm",
   "algorithms", "oop", "os", "operating", "network", "networks", "git", "github",
   "vscode", "jupyter", "aws", "vercel", "ml", "machine", "learning", "sentence",
-  "transformers", "japanese", "n5", "english",
+  "transformers", "tensorflow", "vgg16", "gradcam", "grad-cam", "h5py", "reportlab",
+  "japanese", "n5", "english",
 ]);
 
 const checkSpecificTechQuestion = (normalized, data, originalQuestion) => {
@@ -180,12 +181,13 @@ export function answerPortfolioQuestion(rawQuestion, data) {
 
   // Match individual projects first if clearly referenced
   const projectRules = [
-    { index: 0, keywords: ["blox", "fruit", "blox fruit", "trade", "wfl", "mirage"] },
-    { index: 1, keywords: ["clear air", "clear air window", "cricket", "air quality", "aqi", "pm2.5", "pm25", "openaq", "fog", "visibility"] },
-    { index: 2, keywords: ["canteen", "smart canteen", "otp", "wallet", "bill"] },
-    { index: 3, keywords: ["multilingual", "bot assistant", "chatbot", "semantic search", "sentence transformers", "pytorch", "nlp"] },
-    { index: 4, keywords: ["task management", "task-magament", "sqlite", "bootstrap"] },
-    { index: 5, keywords: ["scheduler", "task scheduler", "greedy", "dynamic programming"] },
+    { index: 0, keywords: ["brain", "tumor", "tumour", "neuroscan", "mri", "gradcam", "grad-cam", "vgg16", "glioma", "meningioma"] },
+    { index: 1, keywords: ["blox", "fruit", "blox fruit", "trade", "wfl", "mirage"] },
+    { index: 2, keywords: ["clear air", "clear air window", "cricket", "air quality", "aqi", "pm2.5", "pm25", "openaq", "fog", "visibility"] },
+    { index: 3, keywords: ["canteen", "smart canteen", "otp", "wallet", "bill"] },
+    { index: 4, keywords: ["multilingual", "bot assistant", "chatbot", "semantic search", "sentence transformers", "pytorch", "nlp"] },
+    { index: 5, keywords: ["task management", "task-magament", "sqlite", "bootstrap"] },
+    { index: 6, keywords: ["scheduler", "task scheduler", "greedy", "dynamic programming"] },
   ];
 
   for (const rule of projectRules) {
@@ -240,7 +242,7 @@ export function answerPortfolioQuestion(rawQuestion, data) {
         "java", "node", "nodejs", "node.js", "express", "flask", "numpy", "pandas", "html", "css", "tailwind",
         "react", "next", "nextjs", "next.js", "dsa", "algorithms", "oop", "operating system", "operating systems",
         "computer network", "computer networks", "machine learning", "data science", "web development",
-        "git", "jupyter", "aws", "vercel",
+        "git", "jupyter", "aws", "vercel", "tensorflow", "vgg16", "gradcam", "grad-cam", "h5py", "reportlab",
       ],
       handler: () => {
         const coreSkills = data.skills.map((s) => s.name).join(", ");
@@ -323,7 +325,7 @@ export function answerPortfolioQuestion(rawQuestion, data) {
       id: "about",
       keywords: ["who is mayur", "who is he", "about", "about mayur", "about him", "introduce", "introduction", "bio", "summary", "overview", "stats"],
       handler: () => ({
-        text: `${data.name} is a 3rd-year B.Tech Artificial Intelligence & Data Science student at R.C. Patel Institute of Technology, Shirpur (${EXTRA_PROFILE.location}).\n\nHe specializes in Python, Data Science (NumPy, Pandas), Web Development (Flask, Node.js, Express.js, MySQL, React, Next.js), and Data Structures & Algorithms with 1,500+ coding problems solved on CodeChef and LeetCode and 6+ built projects.`,
+        text: `${data.name} is a 3rd-year B.Tech Artificial Intelligence & Data Science student at R.C. Patel Institute of Technology, Shirpur (${EXTRA_PROFILE.location}).\n\nHe specializes in Python, Data Science (NumPy, Pandas), Web Development (Flask, Node.js, Express.js, MySQL, React, Next.js), and Data Structures & Algorithms with 1,500+ coding problems solved on CodeChef and LeetCode and 7+ built projects.`,
         links: [
           { label: "Resume (PDF)", href: data.links.resume },
           { label: "GitHub", href: data.links.github },

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { answerPortfolioQuestion, SUGGESTED_QUESTIONS } from "./portfolioBot";
+import { useDraggableSingle } from "./useDraggable";
 
 const createWelcomeMessage = (name) => ({
   id: "welcome",
@@ -48,6 +49,7 @@ export default function PortfolioChat({ data, currentToken }) {
   const [input, setInput] = useState("");
   const [copiedId, setCopiedId] = useState(null);
   const [messages, setMessages] = useState(() => [createWelcomeMessage(data.name)]);
+  const chatDrag = useDraggableSingle();
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
@@ -146,7 +148,7 @@ export default function PortfolioChat({ data, currentToken }) {
       {open && (
         <div
           id="portfolio-chat-panel"
-          className="pf-chat-panel pf-window-frame pf-window-frame-static"
+          className={`pf-chat-panel pf-window-frame${chatDrag.isDragging ? " pf-is-dragging" : ""}${chatDrag.isMoved ? " pf-is-moved" : ""}`}
           role="dialog"
           aria-label="Ask questions about Mayur"
           style={{
@@ -154,18 +156,23 @@ export default function PortfolioChat({ data, currentToken }) {
             bottom: 92,
             right: 24,
             width: "min(380px, calc(100vw - 32px))",
-            height: "min(520px, calc(100vh - 124px))",
+            height: "min(520px, calc(100dvh - 116px))",
             filter: shadow,
             zIndex: 120,
             fontFamily: token.fontSans,
+            transform: `translate3d(${chatDrag.offset.x}px, ${chatDrag.offset.y}px, 0)`,
+            transition: chatDrag.isDragging ? "none" : "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         >
           <div className="pf-window-body" style={{ overflow: "hidden" }}>
           {/* Header */}
           <div
+            onPointerDown={chatDrag.handlePointerDown}
+            className={`pf-drag-handle${chatDrag.isDragging ? " pf-is-dragging" : ""}`}
+            title="Drag chat window anywhere"
             style={{
               padding: "14px 16px",
-              background: token.surface,
+              background: `linear-gradient(90deg, ${token.surface} 0%, ${token.card} 100%)`,
               borderBottom: `1px solid ${token.border}`,
               display: "flex",
               alignItems: "center",
@@ -204,6 +211,26 @@ export default function PortfolioChat({ data, currentToken }) {
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              {chatDrag.isMoved && (
+                <button
+                  type="button"
+                  onClick={chatDrag.resetOffset}
+                  style={{
+                    background: "transparent",
+                    border: `1px solid ${token.border}`,
+                    borderRadius: 6,
+                    color: token.accent,
+                    fontSize: 11,
+                    fontFamily: token.fontMono,
+                    padding: "4px 8px",
+                    cursor: "pointer",
+                  }}
+                  aria-label="Reset chat window position"
+                  title="Reset position"
+                >
+                  Reset
+                </button>
+              )}
               {messages.length > 1 && (
                 <button
                   type="button"
